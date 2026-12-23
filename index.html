@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-23T20:24Z">
+<meta name="penguin-build" content="2026-12-23T20:31Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -903,33 +903,43 @@ const T = { AIR: 0, GROUND: 1, ICE: 2, SPIKE: 3, WATER: 4, LADDER: 5, CRATE: 6, 
 const WORLDS = [
   { id: 1, ar: 'الساحل المتجمد', en: 'Frozen Shore', music: 'ice', weather: 'snow', dark: 0.0,
     sky: ['#0b2340', '#2f6f9e', '#8fd6ff'], far: '#12395c', mid: '#1b537c', near: '#2a6f96', ground: '#e8f6ff', groundDark: '#9fc4dc', accent: '#7fd8ff',
+    bg: { disc: 'moon', clouds: true, caps: 'snow', mid: 'ice' },
     enemies: ['hunter', 'wolf'], boss: 'Frost Warden', bossAr: 'حارس الصقيع' },
   { id: 2, ar: 'غابة الصنوبر', en: 'Pine Hollow', music: 'forest', weather: 'snow', dark: 0.08,
     sky: ['#08202a', '#1d4a52', '#79c6c0'], far: '#0f3440', mid: '#17505a', near: '#1e6a6a', ground: '#e9f7f4', groundDark: '#9dc4b8', accent: '#9be7d6',
+    bg: { disc: 'sun', discX: 0.30, discY: 0.20, clouds: true, caps: 'snow', mid: 'pine' },
     enemies: ['hunter', 'wolf', 'robot'], boss: 'Timber Colossus', bossAr: 'عملاق الخشب' },
   { id: 3, ar: 'قمم الجليد', en: 'Glacier Peaks', music: 'ice', weather: 'snow', dark: 0.02,
     sky: ['#0a1a33', '#2a5b8c', '#a9dcff'], far: '#1b3f63', mid: '#2a5d8a', near: '#3d7aa8', ground: '#f2fbff', groundDark: '#a9cfe6', accent: '#a9e8ff',
+    bg: { disc: 'moon', discX: 0.22, discY: 0.13, clouds: true, caps: 'snow', mid: 'ice' },
     enemies: ['wolf', 'eagle', 'hunter'], boss: 'Sky Talon', bossAr: 'مخلب السماء' },
   { id: 4, ar: 'كهوف الكريستال', en: 'Crystal Caves', music: 'cave', weather: 'none', dark: 0.35,
     sky: ['#050d1c', '#132a4a', '#3f6ea8'], far: '#0b1a30', mid: '#14263f', near: '#1c3452', ground: '#d9e8ff', groundDark: '#7f95b8', accent: '#b197fc',
+    bg: { disc: 'none', lowGlow: 'rgba(150,110,255,.20)', clouds: false, caps: 'none', mid: 'rock', roof: true, birds: false, stars: false },
     enemies: ['golem', 'robot', 'hunter'], boss: 'Crystal Golem', bossAr: 'جولم الكريستال' },
   { id: 5, ar: 'البحيرة المتجمدة', en: 'Frozen Lake', music: 'ice', weather: 'snow', dark: 0.05,
     sky: ['#07203a', '#1f5f8c', '#8fd9ff'], far: '#123a5c', mid: '#1b547c', near: '#27708f', ground: '#eaf8ff', groundDark: '#a3c9dd', accent: '#63e6be',
+    bg: { disc: 'moon', clouds: true, caps: 'snow', mid: 'ice' },
     enemies: ['hunter', 'eagle', 'golem'], boss: 'Lake Serpent', bossAr: 'أفعى البحيرة', water: true },
   { id: 6, ar: 'حافة العاصفة', en: 'Snowstorm Ridge', music: 'forest', weather: 'storm', dark: 0.16,
     sky: ['#0b1520', '#2b4457', '#8fb3c4'], far: '#132430', mid: '#1d3644', near: '#27485a', ground: '#f0f8ff', groundDark: '#a8c2cf', accent: '#cfe9ff',
+    bg: { disc: 'none', lowGlow: 'rgba(205,228,246,.16)', clouds: true, caps: 'snow', mid: 'pine', birds: false },
     enemies: ['wolf', 'eagle', 'robot', 'golem'], boss: 'Storm Caller', bossAr: 'مستدعي العاصفة' },
   { id: 7, ar: 'الأطلال القديمة', en: 'Ancient Ruins', music: 'cave', weather: 'none', dark: 0.22,
     sky: ['#12101f', '#3a3050', '#8f7fb0'], far: '#1d1830', mid: '#2b2344', near: '#3b3158', ground: '#e6e0f5', groundDark: '#9d93b8', accent: '#ffd166',
+    bg: { disc: 'none', lowGlow: 'rgba(255,209,102,.12)', clouds: false, caps: 'none', mid: 'ruin', birds: false, stars: true },
     enemies: ['golem', 'robot', 'wolf'], boss: 'Stone Sentinel', bossAr: 'حارس الحجر' },
   { id: 8, ar: 'البركان الذائب', en: 'Volcano Thaw', music: 'boss', weather: 'ash', dark: 0.18,
     sky: ['#1c0a08', '#5c2318', '#e0793c'], far: '#2a100c', mid: '#43170f', near: '#63220f', ground: '#3a241f', groundDark: '#20140f', accent: '#ff8f5e',
+    bg: { disc: 'none', lowGlow: 'rgba(255,120,50,.34)', clouds: false, caps: 'ash', mid: 'rock', embers: true, birds: false, stars: false },
     enemies: ['golem', 'eagle', 'robot', 'wolf'], boss: 'Magma Titan', bossAr: 'طاغية الحمم', lava: true },
   { id: 9, ar: 'قلعة السماء', en: 'Sky Citadel', music: 'forest', weather: 'none', dark: 0.06,
     sky: ['#0a1e3c', '#3f6fa8', '#cfe7ff'], far: '#25456b', mid: '#38628f', near: '#4d80ad', ground: '#f6fbff', groundDark: '#aecadd', accent: '#ffd166',
+    bg: { disc: 'sun', discX: 0.66, discY: 0.11, clouds: true, caps: 'stone', mid: 'tower' },
     enemies: ['eagle', 'robot', 'hunter', 'wolf'], boss: 'Cloud Knight', bossAr: 'فارس السحاب' },
   { id: 10, ar: 'قصر الجليد', en: 'Ice Palace', music: 'cave', weather: 'snow', dark: 0.1,
     sky: ['#061024', '#1b3f6e', '#a9d8ff'], far: '#0d2242', mid: '#173765', near: '#22508a', ground: '#f4fbff', groundDark: '#a6c8e2', accent: '#b197fc',
+    bg: { disc: 'moon', discX: 0.30, discY: 0.12, clouds: true, caps: 'snow', mid: 'ice' },
     enemies: ['golem', 'robot', 'eagle', 'wolf', 'hunter'], boss: 'The Frozen King', bossAr: 'ملك الجليد' }
 ];
 
@@ -1802,11 +1812,16 @@ class Boss {
     }
 
     if (this.state === 'charge') {
+      const before = this.x;
       this.vx = this.chargeDir * (230 + this.phase * 40);
       this.x += this.vx * dt;
-      const before = this.x;
       this.resolve(level);
-      if (Math.abs(before - this.x) < 0.5 || this.stateT > 1.1) { this.state = 'idle'; this.stateT = 0; this.vx = 0; Game.shake(6, 0.2); }
+      // stop only when a wall actually blocked the charge, or the dash ran out
+      if (Math.abs(this.x - before) < 0.2 || this.stateT > 1.1) {
+        this.state = 'idle'; this.stateT = 0; this.vx = 0;
+        Game.shake(6, 0.2);
+        Sound.noise({ dur: 0.22, vol: 0.18, freq: 520, type: 'lowpass' });
+      }
       this.applyGravity(dt, level);
       return;
     }
@@ -1960,36 +1975,53 @@ const Backdrop = {
     sky.addColorStop(1, W.sky[2]);
     g.fillStyle = sky; g.fillRect(0, 0, VW, VH);
 
+    // per-world sky profile
+    const bg = W.bg || {};
+    const sunX = VW * (bg.discX ?? 0.74), sunY = VH * (bg.discY ?? 0.15);
+
     // horizon glow
-    const sunX = VW * 0.74, sunY = VH * 0.15;
-    const glow = g.createRadialGradient(sunX, sunY, 6, sunX, sunY, VH * 0.72);
-    glow.addColorStop(0, 'rgba(226,246,255,.52)');
-    glow.addColorStop(0.28, 'rgba(168,224,255,.17)');
-    glow.addColorStop(1, 'rgba(140,205,255,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, VW, VH);
+    if (bg.disc !== 'none') {
+      const warm = bg.disc === 'sun';
+      const glow = g.createRadialGradient(sunX, sunY, 6, sunX, sunY, VH * 0.72);
+      glow.addColorStop(0, warm ? 'rgba(255,238,196,.50)' : 'rgba(226,246,255,.52)');
+      glow.addColorStop(0.28, warm ? 'rgba(255,206,140,.17)' : 'rgba(168,224,255,.17)');
+      glow.addColorStop(1, warm ? 'rgba(255,180,110,0)' : 'rgba(140,205,255,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, VW, VH);
+    } else if (bg.lowGlow) {
+      // worlds with no sky disc get a low horizon light instead
+      const lg = g.createRadialGradient(VW * 0.5, VH * 1.02, 10, VW * 0.5, VH * 1.02, VH * 0.85);
+      lg.addColorStop(0, bg.lowGlow);
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = lg; g.fillRect(0, 0, VW, VH);
+    }
 
     // sun / moon disc
-    g.save();
-    const discR = Math.min(40, VH * 0.055);
-    const dg = g.createRadialGradient(sunX, sunY, discR * 0.2, sunX, sunY, discR * 2.6);
-    dg.addColorStop(0, 'rgba(255,255,255,.95)');
-    dg.addColorStop(0.45, 'rgba(226,246,255,.42)');
-    dg.addColorStop(1, 'rgba(200,235,255,0)');
-    g.fillStyle = dg;
-    g.beginPath(); g.arc(sunX, sunY, discR * 2.6, 0, 6.283); g.fill();
-    const mGrad = g.createRadialGradient(sunX - discR * 0.35, sunY - discR * 0.35, discR * 0.1, sunX, sunY, discR);
-    mGrad.addColorStop(0, 'rgba(255,255,255,.98)');
-    mGrad.addColorStop(0.6, 'rgba(240,250,255,.92)');
-    mGrad.addColorStop(1, 'rgba(198,226,246,.88)');
-    g.fillStyle = mGrad;
-    g.beginPath(); g.arc(sunX, sunY, discR, 0, 6.283); g.fill();
-    g.fillStyle = 'rgba(176,208,232,.35)';
-    g.beginPath(); g.arc(sunX + discR * 0.30, sunY + discR * 0.22, discR * 0.30, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(sunX - discR * 0.28, sunY + discR * 0.36, discR * 0.18, 0, 6.283); g.fill();
-    g.restore();
+    if (bg.disc !== 'none') {
+      g.save();
+      const discR = Math.min(40, VH * 0.055);
+      const warm = bg.disc === 'sun';
+      const dg = g.createRadialGradient(sunX, sunY, discR * 0.2, sunX, sunY, discR * 2.6);
+      dg.addColorStop(0, warm ? 'rgba(255,250,230,.92)' : 'rgba(255,255,255,.95)');
+      dg.addColorStop(0.45, warm ? 'rgba(255,226,170,.38)' : 'rgba(226,246,255,.42)');
+      dg.addColorStop(1, warm ? 'rgba(255,200,130,0)' : 'rgba(200,235,255,0)');
+      g.fillStyle = dg;
+      g.beginPath(); g.arc(sunX, sunY, discR * 2.6, 0, 6.283); g.fill();
+      const mGrad = g.createRadialGradient(sunX - discR * 0.35, sunY - discR * 0.35, discR * 0.1, sunX, sunY, discR);
+      mGrad.addColorStop(0, warm ? 'rgba(255,252,238,.98)' : 'rgba(255,255,255,.98)');
+      mGrad.addColorStop(0.6, warm ? 'rgba(255,240,205,.92)' : 'rgba(240,250,255,.92)');
+      mGrad.addColorStop(1, warm ? 'rgba(246,214,160,.86)' : 'rgba(198,226,246,.88)');
+      g.fillStyle = mGrad;
+      g.beginPath(); g.arc(sunX, sunY, discR, 0, 6.283); g.fill();
+      if (!warm) {
+        g.fillStyle = 'rgba(176,208,232,.30)';
+        g.beginPath(); g.arc(sunX + discR * 0.30, sunY + discR * 0.22, discR * 0.26, 0, 6.283); g.fill();
+        g.beginPath(); g.arc(sunX - discR * 0.26, sunY + discR * 0.34, discR * 0.15, 0, 6.283); g.fill();
+      }
+      g.restore();
+    }
 
     // stars (visible when the world is dim)
-    if (W.dark > 0.02) {
+    if (W.dark > 0.02 && bg.stars !== false) {
       for (const s of this.stars) {
         const a = (0.25 + Math.abs(Math.sin(t * s.s + s.p)) * 0.6) * clamp(W.dark * 2.2, 0, 0.85);
         g.fillStyle = `rgba(226,245,255,${a})`;
@@ -2024,7 +2056,7 @@ const Backdrop = {
     }
 
     // far cloud deck (behind the ridges)
-    for (const c of this.clouds) if (c.far) this.cloud(g, c, t, camX);
+    if (bg.clouds !== false) for (const c of this.clouds) if (c.far) this.cloud(g, c, t, camX);
 
     // layered mountain ranges with atmospheric perspective
     const layers = [
@@ -2035,16 +2067,18 @@ const Backdrop = {
       { col: mixHex(W.mid, W.sky[1], 0.08), base: 0.78, amp: 0.095, step: 126, par: 0.13, snow: 0.52, jag: 0.6 },
       { col: mixHex(W.near, '#07101e', 0.52), base: 0.88, amp: 0.055, step: 96, par: 0.22, snow: 0.5, jag: 0.45 }
     ];
-    for (const L of layers) this.ridge(g, L, camX, level.seed);
+    for (const L of layers) this.ridge(g, L, camX, level.seed, bg.caps || 'snow');
 
     // near cloud deck drifting in front of the far ridges
-    for (const c of this.clouds) if (!c.far) this.cloud(g, c, t, camX);
+    if (bg.clouds !== false) for (const c of this.clouds) if (!c.far) this.cloud(g, c, t, camX);
 
     // distant bird flocks
-    for (const f of this.birds) this.flock(g, f, t, camX);
+    if (bg.birds !== false) for (const f of this.birds) this.flock(g, f, t, camX);
 
-    // mid-ground: ice spires and cliffs between the ranges and the play area
-    this.midground(g, level, t, camX);
+    // mid-ground set pieces between the ranges and the play area
+    this.midground(g, level, t, camX, camY);
+    if (bg.roof) this.roof(g, level, t, camX);
+    if (bg.embers) this.embers(g, level, t);
 
     // horizon haze
     const haze = g.createLinearGradient(0, VH * 0.46, 0, VH * 0.95);
@@ -2142,49 +2176,166 @@ const Backdrop = {
     }
   },
 
-  midground(g, level, t, camX) {
+  midground(g, level, t, camX, camY) {
     const W = level.theme;
-    const baseY = VH * 0.93;
+    const bg = W.bg || {};
+    const style = bg.mid || 'ice';
+    // sit the layer on the level's ground line so it never floats or hides
+    const groundTop = (level.rows - 3) * TILE;
+    const baseY = clamp(groundTop - camY + 8, VH * 0.40, VH * 1.06);
     const par = 0.42;
-    const step = 118;
+    const step = style === 'tower' ? 168 : 118;
     const off = (camX * par) % step;
-    const body = mixHex(W.near, '#0a1828', 0.42);
-    const cap = `rgba(238,251,255,.72)`;
+    const body = mixHex(W.near, W.sky[1], 0.22);
+    const bodyDark = mixHex(W.near, '#07101e', 0.50);
     for (let i = -2; i < Math.ceil(VW / step) + 3; i++) {
       const x = i * step - off;
       const r = hash2(i * 5.7 + level.seed * 0.001, 4.2);
       if (r < 0.22) continue;                      // gaps so it does not read as a wall
-      const h = (0.09 + r * 0.20) * VH;
+      const tall = (style === 'tower' || style === 'ruin' || style === 'pine') ? 1.45 : 1;
+      const h = (0.09 + r * 0.20) * VH * tall;
       const w = step * (0.34 + hash2(i * 2.3, 9.1) * 0.36);
-      g.fillStyle = body;
-      g.beginPath();
-      g.moveTo(x - w, baseY);
-      g.lineTo(x - w * 0.42, baseY - h * 0.72);
-      g.lineTo(x - w * 0.1, baseY - h);
-      g.lineTo(x + w * 0.24, baseY - h * 0.62);
-      g.lineTo(x + w, baseY);
-      g.closePath(); g.fill();
-      // snow cap
-      g.fillStyle = cap;
-      g.beginPath();
-      g.moveTo(x - w * 0.42, baseY - h * 0.72);
-      g.lineTo(x - w * 0.1, baseY - h);
-      g.lineTo(x + w * 0.24, baseY - h * 0.62);
-      g.lineTo(x + w * 0.02, baseY - h * 0.66);
-      g.lineTo(x - w * 0.18, baseY - h * 0.74);
-      g.closePath(); g.fill();
-      // a darker face on the right for form
-      g.fillStyle = 'rgba(6,16,30,.16)';
-      g.beginPath();
-      g.moveTo(x + w * 0.02, baseY - h * 0.98);
-      g.lineTo(x + w * 0.24, baseY - h * 0.62);
-      g.lineTo(x + w, baseY);
-      g.lineTo(x + w * 0.1, baseY);
-      g.closePath(); g.fill();
+
+      if (style === 'pine') {
+        const trunk = w * 0.10;
+        g.fillStyle = bodyDark;
+        g.fillRect(x - trunk, baseY - h * 0.35, trunk * 2, h * 0.35);
+        for (let k = 0; k < 4; k++) {
+          const ty = baseY - h * (0.28 + k * 0.19);
+          const tw = w * (0.95 - k * 0.20);
+          g.fillStyle = k % 2 ? body : bodyDark;
+          g.beginPath();
+          g.moveTo(x - tw, ty); g.lineTo(x, ty - h * 0.34); g.lineTo(x + tw, ty);
+          g.closePath(); g.fill();
+        }
+        g.fillStyle = 'rgba(240,250,255,.55)';
+        g.beginPath(); g.moveTo(x - w * 0.22, baseY - h * 0.92); g.lineTo(x, baseY - h * 1.02); g.lineTo(x + w * 0.22, baseY - h * 0.92);
+        g.quadraticCurveTo(x, baseY - h * 0.86, x - w * 0.22, baseY - h * 0.92); g.fill();
+      } else if (style === 'ruin') {
+        // broken colonnade: shaft, capital, and a fallen arch between two shafts
+        g.fillStyle = body;
+        g.fillRect(x - w * 0.20, baseY - h, w * 0.40, h);
+        g.fillStyle = bodyDark;
+        g.fillRect(x + w * 0.06, baseY - h, w * 0.14, h);
+        g.fillStyle = mixHex(body, '#ffffff', 0.14);
+        g.fillRect(x - w * 0.26, baseY - h - 6, w * 0.52, 7);
+        g.fillRect(x - w * 0.24, baseY - 6, w * 0.48, 6);
+        g.fillStyle = 'rgba(0,0,0,.18)';
+        for (let k = 1; k < 4; k++) g.fillRect(x - w * 0.18, baseY - h * (k / 4), w * 0.36, 2);
+        if (hash2(i * 3.1, 7.7) > 0.55) {
+          g.strokeStyle = body;
+          g.lineWidth = w * 0.16;
+          g.beginPath();
+          g.arc(x + step * 0.5, baseY - h * 0.72, step * 0.46, Math.PI, Math.PI * 1.85);
+          g.stroke();
+        }
+      } else if (style === 'rock') {
+        g.fillStyle = bodyDark;
+        g.beginPath();
+        g.moveTo(x - w, baseY);
+        g.lineTo(x - w * 0.55, baseY - h * 0.62);
+        g.lineTo(x - w * 0.2, baseY - h * 0.42);
+        g.lineTo(x + w * 0.1, baseY - h);
+        g.lineTo(x + w * 0.45, baseY - h * 0.5);
+        g.lineTo(x + w, baseY);
+        g.closePath(); g.fill();
+        // glowing crack
+        if (r > 0.42) {
+          g.strokeStyle = 'rgba(255,150,80,.5)'; g.lineWidth = 1.8;
+          g.beginPath();
+          g.moveTo(x - w * 0.1, baseY - h * 0.9);
+          g.lineTo(x - w * 0.02, baseY - h * 0.55);
+          g.lineTo(x + w * 0.14, baseY - h * 0.34);
+          g.stroke();
+        }
+      } else if (style === 'tower') {
+        const tw = w * 0.52;
+        g.fillStyle = body;
+        g.fillRect(x - tw * 0.5, baseY - h, tw, h);
+        g.fillStyle = bodyDark;
+        g.fillRect(x + tw * 0.18, baseY - h, tw * 0.32, h);
+        // battlement
+        g.fillStyle = mixHex(body, '#ffffff', 0.10);
+        for (let k = 0; k < 4; k++) g.fillRect(x - tw * 0.56 + k * tw * 0.30, baseY - h - 9, tw * 0.18, 9);
+        // lit windows
+        g.fillStyle = 'rgba(255,226,150,.55)';
+        for (let k = 0; k < 3; k++) g.fillRect(x - tw * 0.10, baseY - h * (0.30 + k * 0.22), tw * 0.16, h * 0.07);
+      } else {
+        g.fillStyle = body;
+        g.beginPath();
+        g.moveTo(x - w, baseY);
+        g.lineTo(x - w * 0.42, baseY - h * 0.72);
+        g.lineTo(x - w * 0.1, baseY - h);
+        g.lineTo(x + w * 0.24, baseY - h * 0.62);
+        g.lineTo(x + w, baseY);
+        g.closePath(); g.fill();
+        g.fillStyle = `rgba(238,251,255,.72)`;
+        g.beginPath();
+        g.moveTo(x - w * 0.42, baseY - h * 0.72);
+        g.lineTo(x - w * 0.1, baseY - h);
+        g.lineTo(x + w * 0.24, baseY - h * 0.62);
+        g.lineTo(x + w * 0.02, baseY - h * 0.66);
+        g.lineTo(x - w * 0.18, baseY - h * 0.74);
+        g.closePath(); g.fill();
+        g.fillStyle = 'rgba(6,16,30,.16)';
+        g.beginPath();
+        g.moveTo(x + w * 0.02, baseY - h * 0.98);
+        g.lineTo(x + w * 0.24, baseY - h * 0.62);
+        g.lineTo(x + w, baseY);
+        g.lineTo(x + w * 0.1, baseY);
+        g.closePath(); g.fill();
+      }
     }
   },
 
-  ridge(g, L, camX, seed) {
+  /* stalactites hanging from the roof of cave worlds */
+  roof(g, level, t, camX) {
+    const W = level.theme;
+    const par = 0.30;
+    const step = 96;
+    const off = (camX * par) % step;
+    const col = mixHex(W.far, '#040a14', 0.45);
+    for (let i = -2; i < Math.ceil(VW / step) + 3; i++) {
+      const x = i * step - off;
+      const r = hash2(i * 8.3 + level.seed * 0.002, 2.1);
+      if (r < 0.18) continue;
+      const h = VH * (0.05 + r * 0.16);
+      const w = step * (0.16 + hash2(i * 1.7, 5.5) * 0.20);
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(x - w, -4);
+      g.lineTo(x, h);
+      g.lineTo(x + w, -4);
+      g.closePath(); g.fill();
+      g.fillStyle = 'rgba(190,225,255,.18)';
+      g.beginPath();
+      g.moveTo(x - w * 0.18, -4); g.lineTo(x, h * 0.86); g.lineTo(x + w * 0.18, -4);
+      g.closePath(); g.fill();
+      if (hash2(i * 4.9, 1.3) > 0.6) {
+        g.fillStyle = 'rgba(180,150,255,.30)';
+        g.beginPath(); g.arc(x + w * 0.5, h * 0.35, 3.2, 0, 6.283); g.fill();
+      }
+    }
+  },
+
+  /* embers drifting up in volcanic worlds */
+  embers(g, level, t) {
+    const W = level.theme;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 34; i++) {
+      const seed = i * 7.31 + level.seed * 0.01;
+      const sp = 14 + (i % 5) * 7;
+      const y = VH - ((seed * 13.7 + t * sp) % (VH + 120));
+      const x = ((seed * 41.3 + Math.sin(t * 0.7 + i) * 26) % (VW + 60)) - 30;
+      const a = 0.22 + Math.abs(Math.sin(t * 1.6 + i)) * 0.45;
+      g.fillStyle = `rgba(255,${140 + (i % 4) * 18},70,${a * 0.8})`;
+      g.beginPath(); g.arc(x, y, 1.2 + (i % 3) * 0.7, 0, 6.283); g.fill();
+    }
+    g.restore();
+  },
+
+  ridge(g, L, camX, seed, caps) {
     const baseY = VH * L.base;
     const amp = VH * L.amp;
     const step = L.step;
@@ -2231,7 +2382,10 @@ const Backdrop = {
       g.lineTo(pk.x + capH * 0.72, pk.y + capH);
       g.quadraticCurveTo(pk.x, pk.y + capH * 0.55, pk.x - capH * 0.72, pk.y + capH);
       g.closePath();
-      g.fillStyle = `rgba(255,255,255,${0.14 + L.snow * 0.42})`;
+      g.fillStyle = caps === 'none' ? 'rgba(0,0,0,0)'
+        : caps === 'ash' ? `rgba(24,10,8,${0.20 + L.snow * 0.30})`
+        : caps === 'stone' ? `rgba(214,226,240,${0.10 + L.snow * 0.22})`
+        : `rgba(255,255,255,${0.14 + L.snow * 0.42})`;
       g.fill();
     }
     g.restore();
@@ -3642,10 +3796,14 @@ const Game = {
       done: true
     };
     // unlock next level / world
+    let newWorld = false;
     if (lv.l === LEVELS_PER_WORLD && lv.w >= SAVE.worldUnlocked) {
       SAVE.worldUnlocked = Math.min(WORLDS.length, lv.w + 1);
+      newWorld = true;
     }
     persist();
+    Sound.complete();
+    if (newWorld) setTimeout(() => Sound.unlock(), 700);
     Sound.setTrack('victory');
     UI.checkAchievements();
     this.state = 'results';
