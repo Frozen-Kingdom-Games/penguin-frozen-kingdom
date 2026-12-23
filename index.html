@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-23T20:15Z">
+<meta name="penguin-build" content="2026-12-23T20:24Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -973,7 +973,7 @@ function generateBossArena(w) {
   const braziers = [];
   for (const tx of [3.5, 11.5, 19.5, 27.5, 36.5, 44.5, cols - 3.5]) braziers.push({ x: tx * TILE, y: floorPx });
   const crystals = [];
-  for (const tx of [7, 15.5, 23.5, 31.5, 40, 48.5]) crystals.push({ x: tx * TILE, y: floorPx, s: 0.9 + (tx % 3) * 0.3 });
+  for (const tx of [5, 9.5, 14, 18.5, 23, 27.5, 32, 36.5, 41, 45.5, 50]) crystals.push({ x: tx * TILE, y: floorPx, s: 0.85 + (tx % 3) * 0.3 });
 
   const level = {
     w, l: LEVELS_PER_WORLD, boss: true, cols, rows, tiles, idx, get, set, heights,
@@ -2378,16 +2378,23 @@ function drawTerrain(g, level, camX, camY, t) {
           g.beginPath(); g.moveTo(sx, py + TILE - 2); g.lineTo(sx + w2 / 2, py + 4); g.lineTo(sx + w2, py + TILE - 2); g.closePath(); g.fill();
         }
         g.fillStyle = 'rgba(20,50,80,.35)'; g.fillRect(px, py + TILE - 3, TILE, 3);
-      } else if (v === T.ONE) {
-        const og = g.createLinearGradient(0, py, 0, py + 9);
-        og.addColorStop(0, '#ffffff'); og.addColorStop(1, W.groundDark);
-        g.fillStyle = og; g.fillRect(px, py, TILE, 8);
-        g.fillStyle = 'rgba(10,30,50,.25)'; g.fillRect(px, py + 8, TILE, 3);
-        g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(px, py, TILE, 2);
       } else if (v === T.LADDER) {
         g.fillStyle = '#8a6236'; g.fillRect(px + 7, py, 3.5, TILE); g.fillRect(px + TILE - 10.5, py, 3.5, TILE);
         g.fillStyle = '#c49a63'; g.fillRect(px + 7, py + 8, TILE - 14, 3); g.fillRect(px + 7, py + 22, TILE - 14, 3);
       }
+    }
+  }
+
+  // floating platforms: each horizontal run drawn once, as a solid stone
+  // ledge (snow cap + front face + cast shadow), never a bare white strip
+  for (let ty = y0; ty <= y1; ty++) {
+    let tx = x0;
+    while (tx <= x1) {
+      if (level.tiles[ty * cols + tx] !== T.ONE) { tx++; continue; }
+      let end = tx;
+      while (end + 1 <= x1 && level.tiles[ty * cols + end + 1] === T.ONE) end++;
+      drawLedge(g, level, tx, end, ty);
+      tx = end + 1;
     }
   }
 
@@ -2427,6 +2434,44 @@ function drawTerrain(g, level, camX, camY, t) {
     }
   }
 }
+
+/* ---------- floating ledge ---------- */
+function drawLedge(g, level, x0, x1, ty) {
+  const W = level.theme;
+  const px = x0 * TILE, pw = (x1 - x0 + 1) * TILE, py = ty * TILE;
+  const H = 26;
+  // shadow the ledge throws on the wall behind it
+  g.fillStyle = 'rgba(4,14,26,.34)';
+  g.beginPath(); g.roundRect(px + 5, py + H - 3, pw - 10, 17, 8); g.fill();
+  // stone body
+  const bg = g.createLinearGradient(0, py, 0, py + H);
+  bg.addColorStop(0, mixHex(W.ground, '#ffffff', 0.16));
+  bg.addColorStop(0.42, W.groundDark);
+  bg.addColorStop(1, mixHex(W.groundDark, '#030a14', 0.5));
+  g.fillStyle = bg;
+  g.beginPath(); g.roundRect(px, py, pw, H, 7); g.fill();
+  // ice facets on the face
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 1.2;
+  for (let fx = px + 20; fx < px + pw - 12; fx += 36) {
+    g.beginPath(); g.moveTo(fx, py + 12); g.lineTo(fx + 7, py + H - 3); g.stroke();
+  }
+  // dark underside rim
+  g.fillStyle = 'rgba(2,10,20,.42)';
+  g.beginPath(); g.roundRect(px + 2, py + H - 6, pw - 4, 6, 3); g.fill();
+  // snow cap on the collision top
+  g.fillStyle = '#dff1fd';
+  g.beginPath(); g.roundRect(px - 2, py - 1, pw + 4, 12, 6); g.fill();
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.roundRect(px - 2, py - 1, pw + 4, 5, 3); g.fill();
+  g.fillStyle = 'rgba(10,30,50,.20)';
+  g.fillRect(px + 3, py + 10, pw - 6, 2);
+  // icicles at the two ends
+  for (const ex of [px + 3, px + pw - 3]) {
+    g.fillStyle = 'rgba(224,244,255,.92)';
+    g.beginPath(); g.moveTo(ex - 4, py + H - 4); g.lineTo(ex + 4, py + H - 4); g.lineTo(ex, py + H + 9); g.closePath(); g.fill();
+  }
+}
+
 
 /* foreground snow drifts drawn over the world, parallax close */
 function drawForeground(g, level, camX, camY, t) {
@@ -3161,50 +3206,6 @@ function drawArenaProps(g, lv, t) {
     }
     g.restore();
   }
-  if (lv.braziers) {
-    for (const b of lv.braziers) {
-      const fl = 0.85 + Math.sin(t * 7 + b.x * 0.01) * 0.15;
-      // warm pool of light on the floor
-      const lg = g.createRadialGradient(b.x, b.y - 14, 4, b.x, b.y - 14, 92);
-      lg.addColorStop(0, `rgba(255,186,110,${0.20 * fl})`);
-      lg.addColorStop(0.5, `rgba(255,150,80,${0.08 * fl})`);
-      lg.addColorStop(1, 'rgba(255,140,70,0)');
-      g.fillStyle = lg;
-      g.beginPath(); g.arc(b.x, b.y - 14, 92, 0, 6.283); g.fill();
-      // stone stand
-      const sg = g.createLinearGradient(b.x - 12, 0, b.x + 12, 0);
-      sg.addColorStop(0, '#3a4a5c'); sg.addColorStop(0.45, '#6b7f93'); sg.addColorStop(1, '#2c3a49');
-      g.fillStyle = sg;
-      g.beginPath();
-      g.moveTo(b.x - 7, b.y); g.lineTo(b.x - 10, b.y - 26); g.lineTo(b.x + 10, b.y - 26); g.lineTo(b.x + 7, b.y);
-      g.closePath(); g.fill();
-      // bowl
-      g.fillStyle = '#7d90a4';
-      g.beginPath(); g.ellipse(b.x, b.y - 27, 15, 5.5, 0, 0, 6.283); g.fill();
-      g.fillStyle = '#48586a';
-      g.beginPath(); g.ellipse(b.x, b.y - 25, 12, 4, 0, 0, 6.283); g.fill();
-      // flame
-      const fh = 22 * fl;
-      const fg = g.createLinearGradient(0, b.y - 26 - fh, 0, b.y - 24);
-      fg.addColorStop(0, 'rgba(255,246,190,.95)');
-      fg.addColorStop(0.45, 'rgba(255,176,84,.92)');
-      fg.addColorStop(1, 'rgba(255,110,50,.35)');
-      g.fillStyle = fg;
-      g.beginPath();
-      g.moveTo(b.x - 8, b.y - 25);
-      g.quadraticCurveTo(b.x - 9, b.y - 25 - fh * 0.6, b.x + Math.sin(t * 5 + b.x) * 2, b.y - 26 - fh);
-      g.quadraticCurveTo(b.x + 9, b.y - 25 - fh * 0.6, b.x + 8, b.y - 25);
-      g.closePath(); g.fill();
-      // sparks
-      for (let i = 0; i < 3; i++) {
-        const ph = (t * 0.7 + i * 0.37 + b.x * 0.001) % 1;
-        g.fillStyle = `rgba(255,210,140,${(1 - ph) * 0.7})`;
-        g.beginPath();
-        g.arc(b.x + Math.sin(ph * 9 + i) * 7, b.y - 30 - ph * 42, 1.4, 0, 6.283);
-        g.fill();
-      }
-    }
-  }
   if (lv.crystals) {
     for (const c of lv.crystals) {
       g.save();
@@ -3252,16 +3253,17 @@ function drawArenaBack(g, lv, t) {
   // ---- wall silhouette, jagged crest ----
   const pts = [];
   for (let x = -20; x <= lv.width + 20; x += 46) {
-    pts.push({ x, y: top - (6 + hash2(x, 3) * 26) });
+    pts.push({ x, y: top - (4 + hash2(x, 3) * 44) });
   }
   g.beginPath();
   g.moveTo(pts[0].x, floorPx);
   for (const p of pts) g.lineTo(p.x, p.y);
   g.lineTo(pts[pts.length - 1].x, floorPx);
   g.closePath();
-  const wg = g.createLinearGradient(0, top - 30, 0, floorPx);
-  wg.addColorStop(0, wallLit);
-  wg.addColorStop(0.6, mixHex(wallLit, wallDeep, 0.6));
+  const wg = g.createLinearGradient(0, top - 40, 0, floorPx);
+  wg.addColorStop(0, mixHex(wallDeep, '#0a1a2c', 0.35));
+  wg.addColorStop(0.28, mixHex(wallDeep, wallLit, 0.35));
+  wg.addColorStop(0.7, mixHex(wallLit, wallDeep, 0.45));
   wg.addColorStop(1, wallDeep);
   g.fillStyle = wg; g.fill();
 
@@ -3302,52 +3304,6 @@ function drawArenaBack(g, lv, t) {
     g.stroke();
   }
   g.restore();
-
-  // ---- columns ----
-  const nCol = 6;
-  for (let i = 0; i < nCol; i++) {
-    const x = 150 + i * (lv.width - 300) / (nCol - 1);
-    const h = 168 + ((i * 37) % 34);
-    const w = 46;
-    const y0 = floorPx - h;
-    // shaft
-    const cg = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-    cg.addColorStop(0, stoneLit);
-    cg.addColorStop(0.35, mixHex(stoneLit, stone, 0.35));
-    cg.addColorStop(0.72, stone);
-    cg.addColorStop(1, mixHex(stone, '#08131f', 0.5));
-    g.fillStyle = cg;
-    g.fillRect(x - w / 2, y0, w, h);
-    // flutes
-    g.fillStyle = 'rgba(255,255,255,.06)';
-    g.fillRect(x - w / 2 + 8, y0 + 6, 3, h - 12);
-    g.fillRect(x - w / 2 + 22, y0 + 6, 3, h - 12);
-    g.fillStyle = 'rgba(4,12,22,.16)';
-    g.fillRect(x + w / 2 - 14, y0 + 6, 4, h - 12);
-    // capital with snow
-    g.fillStyle = mixHex(stoneLit, '#ffffff', 0.25);
-    g.fillRect(x - w / 2 - 9, y0 - 13, w + 18, 13);
-    g.fillStyle = snowCol;
-    g.fillRect(x - w / 2 - 9, y0 - 18, w + 18, 6);
-    g.fillStyle = 'rgba(6,16,30,.18)';
-    g.fillRect(x - w / 2 - 9, y0 - 1, w + 18, 4);
-    // base
-    g.fillStyle = mixHex(stoneLit, '#ffffff', 0.16);
-    g.fillRect(x - w / 2 - 11, floorPx - 16, w + 22, 16);
-    g.fillStyle = 'rgba(6,16,30,.22)';
-    g.fillRect(x - w / 2 - 11, floorPx - 16, w + 22, 4);
-    // glowing rune
-    const gl = 0.4 + Math.sin(t * 1.7 + i * 1.3) * 0.18;
-    g.save();
-    g.translate(x, y0 + h * 0.42);
-    g.fillStyle = `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.35))},${gl})`;
-    g.beginPath();
-    g.moveTo(0, -13); g.lineTo(9, 0); g.lineTo(0, 13); g.lineTo(-9, 0);
-    g.closePath(); g.fill();
-    g.fillStyle = `rgba(${W_RGB(W.accent)},${gl * 0.5})`;
-    g.beginPath(); g.arc(0, 0, 20, 0, 6.283); g.fill();
-    g.restore();
-  }
 
   // ---- gate in the middle of the hall ----
   const mx = lv.width / 2, gw = 104, gh = 168;
@@ -3925,12 +3881,6 @@ const Game = {
       roundRect(g, bx + 1.5, by + 1.5, Math.max(2, (bw - 3) * pct), bh - 3, 3.5); g.fill();
       g.fillStyle = 'rgba(255,255,255,.28)';
       roundRect(g, bx + 1.5, by + 1.5, Math.max(2, (bw - 3) * pct), 3, 2); g.fill();
-      // phase pips
-      for (let i = 0; i < 3; i++) {
-        const on = b.phase > i;
-        g.fillStyle = on ? '#ffd166' : 'rgba(180,215,240,.22)';
-        g.beginPath(); g.arc(px + pw - 10 - i * 8, py + 12, 2.2, 0, 6.283); g.fill();
-      }
     }
 
     // onboarding hint
