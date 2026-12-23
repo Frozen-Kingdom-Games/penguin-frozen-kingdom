@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-23T19:56Z">
+<meta name="penguin-build" content="2026-12-23T20:15Z">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1894,11 +1894,22 @@ class Particle {
 /* ============================================================
    Render — backdrop & terrain (depth, texture, light)
    ============================================================ */
+function toRGB(c) {
+  if (typeof c !== 'string') return [200, 230, 255];
+  if (c[0] === '#') {
+    let h = c.slice(1);
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c);
+  return m ? [+m[1], +m[2], +m[3]] : [200, 230, 255];
+}
 function mixHex(a, b, t) {
-  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
-  const r = Math.round(lerp((pa >> 16) & 255, (pb >> 16) & 255, t));
-  const g2 = Math.round(lerp((pa >> 8) & 255, (pb >> 8) & 255, t));
-  const bl = Math.round(lerp(pa & 255, pb & 255, t));
+  const pa = toRGB(a), pb = toRGB(b);
+  const r = Math.round(lerp(pa[0], pb[0], t));
+  const g2 = Math.round(lerp(pa[1], pb[1], t));
+  const bl = Math.round(lerp(pa[2], pb[2], t));
   return `rgb(${r},${g2},${bl})`;
 }
 function W_RGB(hex) { const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(hex); return m ? `${m[1]},${m[2]},${m[3]}` : '200,230,255'; }
@@ -3230,125 +3241,149 @@ function drawArenaBack(g, lv, t) {
   if (!lv.boss || !lv.braziers) return;
   const W = lv.theme;
   const floorPx = (lv.rows - 5) * TILE;
-  const H = 230;
-  const wall = mixHex(W.far, W.sky[2], 0.30);
-  const lit = mixHex(W.accent, W.sky[2], 0.42);
+  const H = 224;
+  const top = floorPx - H;
+  const wallLit = mixHex(W.sky[2], W.far, 0.28);
+  const wallDeep = mixHex(mixHex(W.far, '#0a1626', 0.5), W.sky[1], 0.18);
+  const snowCol = '#eef9ff';
+  const stone = mixHex(W.far, '#132a3f', 0.35);
+  const stoneLit = mixHex(W.sky[2], '#8fb6cf', 0.45);
 
-  // the ice wall itself
-  const wg = g.createLinearGradient(0, floorPx - H, 0, floorPx);
-  wg.addColorStop(0, mixHex(wall, W.sky[2], 0.55));
-  wg.addColorStop(0.55, wall);
-  wg.addColorStop(1, mixHex(wall, '#0a1a2a', 0.30));
-  g.fillStyle = wg;
-  g.fillRect(0, floorPx - H, lv.width, H);
+  // ---- wall silhouette, jagged crest ----
+  const pts = [];
+  for (let x = -20; x <= lv.width + 20; x += 46) {
+    pts.push({ x, y: top - (6 + hash2(x, 3) * 26) });
+  }
+  g.beginPath();
+  g.moveTo(pts[0].x, floorPx);
+  for (const p of pts) g.lineTo(p.x, p.y);
+  g.lineTo(pts[pts.length - 1].x, floorPx);
+  g.closePath();
+  const wg = g.createLinearGradient(0, top - 30, 0, floorPx);
+  wg.addColorStop(0, wallLit);
+  wg.addColorStop(0.6, mixHex(wallLit, wallDeep, 0.6));
+  wg.addColorStop(1, wallDeep);
+  g.fillStyle = wg; g.fill();
 
-  // vertical ice facets
-  for (let x = 0; x < lv.width; x += 54) {
+  // ---- snow cap that follows the crest ----
+  g.beginPath();
+  g.moveTo(pts[0].x, pts[0].y);
+  for (const p of pts) g.lineTo(p.x, p.y);
+  for (let k = pts.length - 1; k >= 0; k--) {
+    const p = pts[k];
+    g.lineTo(p.x, p.y + 15 + hash2(p.x, 8) * 6);
+  }
+  g.closePath();
+  g.fillStyle = snowCol; g.fill();
+  // soft shadow under the cap
+  g.beginPath();
+  for (let k = 0; k < pts.length; k++) {
+    const p = pts[k];
+    if (k === 0) g.moveTo(p.x, p.y + 15); else g.lineTo(p.x, p.y + 15);
+  }
+  g.strokeStyle = 'rgba(24,56,86,.22)'; g.lineWidth = 5; g.stroke();
+
+  // ---- ice facets inside the wall (clipped) ----
+  g.save();
+  g.beginPath();
+  g.moveTo(pts[0].x, floorPx);
+  for (const p of pts) g.lineTo(p.x, p.y);
+  g.lineTo(pts[pts.length - 1].x, floorPx);
+  g.closePath();
+  g.clip();
+  for (let x = 24; x < lv.width; x += 38) {
     const f = hash2(x, 7);
-    g.fillStyle = f > 0.5 ? 'rgba(230,248,255,.10)' : 'rgba(4,12,22,.09)';
-    g.fillRect(x + f * 20, floorPx - H, 12 + f * 16, H);
+    if (f < 0.45) continue;
+    g.strokeStyle = f > 0.72 ? 'rgba(226,246,255,.16)' : 'rgba(8,22,38,.14)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(x, floorPx);
+    g.lineTo(x + (f - 0.5) * 26, top + 10);
+    g.stroke();
   }
-  // jagged top edge of the wall
-  g.fillStyle = mixHex(wall, W.sky[2], 0.62);
-  g.beginPath();
-  g.moveTo(0, floorPx - H);
-  for (let x = 0; x <= lv.width; x += 40) {
-    const hh = H + 10 + hash2(x, 3) * 34;
-    g.lineTo(x, floorPx - hh);
-  }
-  g.lineTo(lv.width, floorPx - H + 40);
-  g.lineTo(0, floorPx - H + 40);
-  g.closePath();
-  g.fill();
-  // snow on the crest of the wall
-  g.fillStyle = 'rgba(244,253,255,.85)';
-  g.beginPath();
-  g.moveTo(0, floorPx - H);
-  for (let x = 0; x <= lv.width; x += 40) {
-    const hh = H + 10 + hash2(x, 3) * 34;
-    g.lineTo(x, floorPx - hh);
-  }
-  g.lineTo(lv.width, floorPx - H - 4);
-  for (let x = lv.width; x >= 0; x -= 40) {
-    const hh = H + 10 + hash2(x, 3) * 34;
-    g.lineTo(x, floorPx - hh + 11);
-  }
-  g.closePath();
-  g.fill();
+  g.restore();
 
-  // columns with ice caps
-  for (let i = 0; i < 7; i++) {
-    const x = 120 + i * (lv.width - 240) / 6;
-    const h = 170 + ((i * 41) % 45);
-    const cg = g.createLinearGradient(x - 24, 0, x + 24, 0);
-    cg.addColorStop(0, mixHex(wall, '#050b14', 0.4));
-    cg.addColorStop(0.4, mixHex(lit, '#ffffff', 0.30));
-    cg.addColorStop(1, mixHex(wall, '#050b14', 0.5));
+  // ---- columns ----
+  const nCol = 6;
+  for (let i = 0; i < nCol; i++) {
+    const x = 150 + i * (lv.width - 300) / (nCol - 1);
+    const h = 168 + ((i * 37) % 34);
+    const w = 46;
+    const y0 = floorPx - h;
+    // shaft
+    const cg = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    cg.addColorStop(0, stoneLit);
+    cg.addColorStop(0.35, mixHex(stoneLit, stone, 0.35));
+    cg.addColorStop(0.72, stone);
+    cg.addColorStop(1, mixHex(stone, '#08131f', 0.5));
     g.fillStyle = cg;
-    g.fillRect(x - 20, floorPx - h, 40, h);
-    g.fillStyle = mixHex(lit, '#ffffff', 0.3);
-    g.fillRect(x - 28, floorPx - h - 12, 56, 12);
-    g.fillRect(x - 26, floorPx - 10, 52, 10);
-    // rune
-    const gl = 0.30 + Math.sin(t * 1.7 + i * 1.3) * 0.14;
-    g.fillStyle = `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.25))},${gl})`;
-    g.fillRect(x - 3, floorPx - h + 46, 6, 26);
-    g.fillRect(x - 9, floorPx - h + 56, 18, 6);
+    g.fillRect(x - w / 2, y0, w, h);
+    // flutes
+    g.fillStyle = 'rgba(255,255,255,.06)';
+    g.fillRect(x - w / 2 + 8, y0 + 6, 3, h - 12);
+    g.fillRect(x - w / 2 + 22, y0 + 6, 3, h - 12);
+    g.fillStyle = 'rgba(4,12,22,.16)';
+    g.fillRect(x + w / 2 - 14, y0 + 6, 4, h - 12);
+    // capital with snow
+    g.fillStyle = mixHex(stoneLit, '#ffffff', 0.25);
+    g.fillRect(x - w / 2 - 9, y0 - 13, w + 18, 13);
+    g.fillStyle = snowCol;
+    g.fillRect(x - w / 2 - 9, y0 - 18, w + 18, 6);
+    g.fillStyle = 'rgba(6,16,30,.18)';
+    g.fillRect(x - w / 2 - 9, y0 - 1, w + 18, 4);
+    // base
+    g.fillStyle = mixHex(stoneLit, '#ffffff', 0.16);
+    g.fillRect(x - w / 2 - 11, floorPx - 16, w + 22, 16);
+    g.fillStyle = 'rgba(6,16,30,.22)';
+    g.fillRect(x - w / 2 - 11, floorPx - 16, w + 22, 4);
+    // glowing rune
+    const gl = 0.4 + Math.sin(t * 1.7 + i * 1.3) * 0.18;
+    g.save();
+    g.translate(x, y0 + h * 0.42);
+    g.fillStyle = `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.35))},${gl})`;
+    g.beginPath();
+    g.moveTo(0, -13); g.lineTo(9, 0); g.lineTo(0, 13); g.lineTo(-9, 0);
+    g.closePath(); g.fill();
+    g.fillStyle = `rgba(${W_RGB(W.accent)},${gl * 0.5})`;
+    g.beginPath(); g.arc(0, 0, 20, 0, 6.283); g.fill();
+    g.restore();
   }
 
-  // great gate at the middle of the hall
-  const mx = lv.width / 2;
-  const gw = 112, gh = 176;
+  // ---- gate in the middle of the hall ----
+  const mx = lv.width / 2, gw = 104, gh = 168;
+  // frame
+  g.fillStyle = mixHex(stoneLit, '#ffffff', 0.18);
+  g.beginPath();
+  g.moveTo(mx - gw - 16, floorPx);
+  g.lineTo(mx - gw - 16, floorPx - gh * 0.6);
+  g.quadraticCurveTo(mx, floorPx - gh * 1.42, mx + gw + 16, floorPx - gh * 0.6);
+  g.lineTo(mx + gw + 16, floorPx);
+  g.closePath(); g.fill();
+  // opening
   const dg2 = g.createLinearGradient(0, floorPx - gh, 0, floorPx);
-  dg2.addColorStop(0, mixHex(wall, '#04080f', 0.55));
-  dg2.addColorStop(0.7, mixHex(wall, '#071726', 0.35));
-  dg2.addColorStop(1, mixHex(W.accent, '#0a1a2a', 0.55));
+  dg2.addColorStop(0, mixHex(W.far, '#050d18', 0.45));
+  dg2.addColorStop(0.65, mixHex(W.far, '#0a1a2c', 0.25));
+  dg2.addColorStop(1, mixHex(W.accent, '#0e2236', 0.5));
   g.fillStyle = dg2;
   g.beginPath();
   g.moveTo(mx - gw, floorPx);
-  g.lineTo(mx - gw, floorPx - gh * 0.62);
-  g.quadraticCurveTo(mx, floorPx - gh * 1.35, mx + gw, floorPx - gh * 0.62);
+  g.lineTo(mx - gw, floorPx - gh * 0.6);
+  g.quadraticCurveTo(mx, floorPx - gh * 1.34, mx + gw, floorPx - gh * 0.6);
   g.lineTo(mx + gw, floorPx);
   g.closePath(); g.fill();
-  const gg = g.createRadialGradient(mx, floorPx - gh * 0.12, 6, mx, floorPx - gh * 0.12, gh * 0.85);
-  gg.addColorStop(0, `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.45))},.42)`);
-  gg.addColorStop(0.5, `rgba(${W_RGB(W.accent)},.16)`);
+  // light rising out of the doorway
+  const gg = g.createRadialGradient(mx, floorPx - 6, 6, mx, floorPx - 6, gh * 0.8);
+  gg.addColorStop(0, `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.5))},.34)`);
+  gg.addColorStop(0.45, `rgba(${W_RGB(W.accent)},.12)`);
   gg.addColorStop(1, 'rgba(120,200,255,0)');
   g.fillStyle = gg;
-  g.beginPath(); g.arc(mx, floorPx - gh * 0.12, gh * 0.85, 0, 6.283); g.fill();
-  // light spilling out of the doorway
-  const sp = g.createLinearGradient(0, floorPx - 30, 0, floorPx + 6);
-  sp.addColorStop(0, `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.5))},.18)`);
-  sp.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = sp;
-  g.fillRect(mx - gw, floorPx - 30, gw * 2, 36);
-  g.strokeStyle = `rgba(${W_RGB(mixHex(W.accent, '#ffffff', 0.3))},.45)`;
-  g.lineWidth = 3;
-  g.beginPath();
-  g.moveTo(mx - gw, floorPx);
-  g.lineTo(mx - gw, floorPx - gh * 0.62);
-  g.quadraticCurveTo(mx, floorPx - gh * 1.35, mx + gw, floorPx - gh * 0.62);
-  g.lineTo(mx + gw, floorPx);
-  g.stroke();
+  g.beginPath(); g.arc(mx, floorPx - 6, gh * 0.8, 0, 6.283); g.fill();
+  // threshold step
+  g.fillStyle = mixHex(stoneLit, '#ffffff', 0.22);
+  g.fillRect(mx - gw - 22, floorPx - 10, (gw + 22) * 2, 10);
+  g.fillStyle = 'rgba(6,16,30,.2)';
+  g.fillRect(mx - gw - 22, floorPx - 10, (gw + 22) * 2, 3);
 
-  // banners hanging either side of the gate
-  for (const bx of [mx - 210, mx + 210]) {
-    const sway = Math.sin(t * 1.4 + bx * 0.01) * 4;
-    const bg2 = g.createLinearGradient(0, floorPx - 210, 0, floorPx - 90);
-    bg2.addColorStop(0, mixHex(W.accent, '#0a1726', 0.3));
-    bg2.addColorStop(1, mixHex(W.accent, '#0a1726', 0.66));
-    g.fillStyle = bg2;
-    g.beginPath();
-    g.moveTo(bx - 28, floorPx - 210);
-    g.lineTo(bx + 28, floorPx - 210);
-    g.lineTo(bx + 28, floorPx - 116);
-    g.quadraticCurveTo(bx + sway, floorPx - 92, bx - 28, floorPx - 116);
-    g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.16)';
-    g.beginPath(); g.arc(bx, floorPx - 172, 13, 0, 6.283); g.fill();
-    g.fillStyle = 'rgba(10,22,38,.35)';
-    g.fillRect(bx - 30, floorPx - 216, 60, 6);
-  }
 }
 
 
@@ -3862,24 +3897,40 @@ const Game = {
     drawSnowfall(g, lv.theme.weather, this.t, Camera.x, Camera.y);
     drawVignette(g, lv, p);
 
-    // boss bar
+    // boss plate: name and health in one block
     if (this.boss && this.boss.awake && !this.boss.dead) {
       const b = this.boss;
-      const w = Math.min(VW - 70, 340), x = (VW - w) / 2, y = 74;
-      g.fillStyle = 'rgba(4,12,24,.72)';
-      roundRect(g, x - 3, y - 3, w + 6, 22, 11); g.fill();
-      g.strokeStyle = 'rgba(160,215,255,.35)'; g.lineWidth = 1.4; g.stroke();
+      const pw = Math.min(VW - 36, 232);
+      const px = (VW - pw) / 2, py = 58, ph = 46;
+      // plate
+      const pg2 = g.createLinearGradient(0, py, 0, py + ph);
+      pg2.addColorStop(0, 'rgba(14,32,54,.86)');
+      pg2.addColorStop(1, 'rgba(6,14,26,.82)');
+      g.fillStyle = pg2;
+      roundRect(g, px, py, pw, ph, 13); g.fill();
+      g.strokeStyle = 'rgba(150,210,255,.30)'; g.lineWidth = 1.2; g.stroke();
+      // name
+      g.font = '800 12px system-ui,-apple-system,"Segoe UI",sans-serif';
+      g.textAlign = 'center';
+      g.fillStyle = '#dff1ff';
+      g.fillText(SAVE.settings.lang === 'ar' ? b.nameAr : b.name, VW / 2, py + 19);
+      // health bar
+      const bx = px + 12, bw = pw - 24, by = py + 27, bh = 9;
+      g.fillStyle = 'rgba(2,10,20,.72)';
+      roundRect(g, bx, by, bw, bh, 5); g.fill();
       const pct = clamp(b.hp / b.maxHp, 0, 1);
-      const grd = g.createLinearGradient(x, 0, x + w, 0);
+      const grd = g.createLinearGradient(bx, 0, bx + bw, 0);
       grd.addColorStop(0, '#ff5f7e'); grd.addColorStop(0.6, '#ffb37a'); grd.addColorStop(1, '#ffd166');
       g.fillStyle = grd;
-      roundRect(g, x + 2, y + 2, (w - 4) * pct, 12, 6); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.25)';
-      roundRect(g, x + 2, y + 2, (w - 4) * pct, 4, 3); g.fill();
-      g.font = '800 11px system-ui,sans-serif'; g.textAlign = 'center';
-      g.fillStyle = 'rgba(6,16,30,.6)'; roundRect(g, VW / 2 - 76, y + 23, 152, 18, 9); g.fill();
-      g.fillStyle = '#eaf4ff';
-      g.fillText(SAVE.settings.lang === 'ar' ? b.nameAr : b.name, VW / 2, y + 36);
+      roundRect(g, bx + 1.5, by + 1.5, Math.max(2, (bw - 3) * pct), bh - 3, 3.5); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.28)';
+      roundRect(g, bx + 1.5, by + 1.5, Math.max(2, (bw - 3) * pct), 3, 2); g.fill();
+      // phase pips
+      for (let i = 0; i < 3; i++) {
+        const on = b.phase > i;
+        g.fillStyle = on ? '#ffd166' : 'rgba(180,215,240,.22)';
+        g.beginPath(); g.arc(px + pw - 10 - i * 8, py + 12, 2.2, 0, 6.283); g.fill();
+      }
     }
 
     // onboarding hint
