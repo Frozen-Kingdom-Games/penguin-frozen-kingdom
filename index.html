@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-23T21:04">
+<meta name="penguin-build" content="2026-12-24T10:09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -37,43 +37,40 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image
 .layer.on{display:block}
 
 /* ---------- HUD ---------- */
-#hud{position:absolute;inset:0;pointer-events:none;display:none;font-variant-numeric:tabular-nums}
+#hud{position:absolute;inset:0;pointer-events:none;display:none;font-variant-numeric:tabular-nums;direction:ltr}
 #hud.on{display:block}
 .hud-top{position:absolute;top:calc(var(--safe-t) + 10px);left:calc(var(--safe-l) + 12px);right:calc(var(--safe-r) + 12px);
-  display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.hud-left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.plate{background:linear-gradient(180deg,rgba(10,24,42,.72),rgba(6,14,26,.66));
-  border:1px solid rgba(150,210,255,.22);border-radius:14px;
-  box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09);
-  backdrop-filter:blur(10px) saturate(1.15)}
-.hearts-plate{padding:6px 9px}
-.hearts{display:flex;gap:5px}
-.heart{width:19px;height:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));transition:transform .18s,opacity .18s}
-.heart svg{display:block;width:100%;height:100%}
-.heart.lost{opacity:.22;transform:scale(.86);filter:grayscale(.7)}
-.heart.pop{transform:scale(1.25)}
-.counters{display:flex;align-items:center;gap:11px;padding:6px 11px}
-.counter{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#eaf4ff;letter-spacing:.02em;
-  transition:transform .15s cubic-bezier(.2,1.7,.4,1)}
-.counter.bump{transform:scale(1.18)}
-.counter .ico{width:14px;height:14px}
-.energy{width:132px;height:7px;display:block;border-radius:99px;background:rgba(4,12,24,.6);
-  border:1px solid rgba(150,210,255,.2);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
-#energyBar{height:100%;width:100%}
-#energyFill{height:100%;width:100%;border-radius:99px;
-  background:linear-gradient(90deg,#5ee0c0,#7fd8ff 60%,#a9e8ff);
-  box-shadow:0 0 8px rgba(120,220,255,.55);transition:width .08s linear}
-.hud-right{display:flex;gap:6px;pointer-events:auto}
-.icon-btn{width:40px;height:40px;border-radius:13px;border:1px solid rgba(150,210,255,.22);
-  background:linear-gradient(180deg,rgba(10,24,42,.72),rgba(6,14,26,.66));color:#dff2ff;
-  display:grid;place-items:center;backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:8px;direction:ltr}
+.hud-left{grid-row:1;grid-column:3;justify-self:end;display:flex;flex-direction:column;gap:6px;align-items:flex-end;min-width:0}
+.plate{background:#0a1a2c;border:2px solid #6fa9d4;border-radius:0;
+  box-shadow:0 0 0 2px #061019,0 3px 0 rgba(0,0,0,.35)}
+.hearts-plate{padding:6px 8px}
+.hearts{display:flex;gap:4px}
+.heart{width:18px;height:18px}
+.heart canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.heart.lost canvas{filter:grayscale(1) brightness(.5);opacity:.9}
+.heart.pop{transform:scale(1.2)}
+.counters{display:flex;align-items:center;gap:10px;padding:6px 10px;max-width:100%}
+.counter{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:900;color:#eaf4ff;
+  font-variant-numeric:tabular-nums}
+.counter.bump{transform:scale(1.12)}
+.counter .ico{width:15px;height:15px;image-rendering:pixelated;display:block}
+.energy{align-self:stretch;height:11px;display:flex;gap:2px;padding:2px;background:#061019;
+  border:2px solid #6fa9d4;border-radius:0;box-shadow:0 0 0 2px #061019}
+#energyBar{display:flex;gap:2px;width:100%;height:100%}
+#energyBar i{flex:1;background:#12293f;display:block}
+#energyBar i.on{background:#5ee0c0}
+.hud-right{grid-row:1;grid-column:1;justify-self:start;display:flex;gap:6px;pointer-events:auto}
+.icon-btn{width:42px;height:42px;border-radius:0;border:2px solid #6fa9d4;background:#0a1a2c;color:#dff2ff;
+  display:grid;place-items:center;box-shadow:0 0 0 2px #061019,0 3px 0 rgba(0,0,0,.35)}
 .icon-btn:active{transform:scale(.94)}
-.level-plate{position:absolute;top:calc(var(--safe-t) + 10px);left:50%;transform:translateX(-50%);
-  padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#cfe9ff;text-transform:uppercase}
+.level-plate{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:5px 12px;font-size:13px;
+  font-weight:900;color:#dff1ff;white-space:nowrap;direction:ltr}
+.level-plate span{display:inline-block;direction:ltr;unicode-bidi:bidi-override}
 .level-plate:empty{display:none}
 
 /* ---------- touch controls ---------- */
-#touch{position:absolute;inset:0;display:none;pointer-events:none}
+#touch{position:absolute;inset:0;display:none;pointer-events:none;direction:rtl}
 #touch.on{display:block}
 #stickZone{position:absolute;left:0;bottom:0;width:52%;height:64%;pointer-events:auto}
 #stickBase{position:absolute;left:calc(var(--safe-l) + 22px);bottom:calc(var(--safe-b) + 30px);
@@ -131,9 +128,9 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image
 .screen{position:absolute;inset:0;display:none;padding:calc(var(--safe-t) + 14px) 14px calc(var(--safe-b) + 14px);
   overflow-y:auto;-webkit-overflow-scrolling:touch}
 .screen.on{display:flex;flex-direction:column}
-.scrim{position:absolute;inset:0;background:
-  radial-gradient(120% 80% at 50% -10%,rgba(70,150,220,.28),transparent 60%),
-  linear-gradient(180deg,rgba(3,8,18,.86),rgba(3,8,18,.95))}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,
+  #06121f 0 15%, #081a2d 15% 30%, #0a2340 30% 45%, #0d2c4d 45% 60%,
+  #10365a 60% 75%, #133f66 75% 88%, #164872 88% 100%)}
 .panel{position:relative;width:100%;max-width:520px;margin:auto;background:var(--panel);border:1px solid var(--line);
   border-radius:22px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .panel.wide{max-width:640px}
@@ -173,7 +170,8 @@ hr{border:none;border-top:1px solid var(--line);margin:14px 0}
 
 /* menu */
 #menu .logo{text-align:center;margin-bottom:6px}
-#menu .logo .penguin{font-size:52px;line-height:1;filter:drop-shadow(0 8px 18px rgba(90,200,255,.45))}
+#menu .logo .penguin{line-height:1;display:flex;justify-content:center}
+#logoPenguin{width:96px;height:96px;image-rendering:pixelated;image-rendering:crisp-edges}
 #menu .logo h1{margin-top:6px;font-size:30px;background:linear-gradient(180deg,#ffffff,#8fd6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #menu .logo .ar{margin-top:2px;font-size:13px;color:var(--ink-dim);letter-spacing:.14em}
 
@@ -376,19 +374,19 @@ h1,h2,h3,.title{letter-spacing:0}
       <div class="hud-left">
         <div class="plate hearts-plate"><div class="hearts" id="hearts"></div></div>
         <div class="plate counters">
-          <div class="counter"><svg class="ico"><use href="#i-coin"/></svg><span id="hudCoins">0</span></div>
-          <div class="counter"><svg class="ico"><use href="#i-fish"/></svg><span id="hudFish">0</span></div>
-          <div class="counter"><svg class="ico"><use href="#i-gem"/></svg><span id="hudGems">0</span></div>
+          <div class="counter"><canvas class="ico" data-frame="coin#0"></canvas><span id="hudCoins">0</span></div>
+          <div class="counter"><canvas class="ico" data-frame="fish"></canvas><span id="hudFish">0</span></div>
+          <div class="counter"><canvas class="ico" data-frame="iceblock"></canvas><span id="hudGems">0</span></div>
         </div>
-        <div class="energy"><div id="energyBar"><div id="energyFill"></div></div></div>
+        <div class="energy"><div id="energyBar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       </div>
       <div class="hud-right">
         <button class="icon-btn" id="btnPause" aria-label="pause">
           <svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></svg>
         </button>
       </div>
+      <div class="plate level-plate"><span id="levelName">1-1</span></div>
     </div>
-    <div class="plate level-plate"><span id="levelName">1-1</span></div>
     <div id="touch">
       <div id="stickZone"><div id="stickBase"><span class="chev u"></span><span class="chev d"></span><span class="chev l"></span><span class="chev r"></span><div id="stickKnob"></div></div></div>
       <div class="btns">
@@ -407,7 +405,7 @@ h1,h2,h3,.title{letter-spacing:0}
     <div class="scrim"></div>
     <div class="panel">
       <div class="logo">
-        <div class="penguin"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><use href="#i-penguin"/></svg></div>
+        <div class="penguin"><canvas id="logoPenguin" width="96" height="96" aria-hidden="true"></canvas></div>
         <h1 data-i18n="title">Penguin</h1>
         <div class="ar" data-i18n="subtitle">THE FROZEN KINGDOM</div>
       </div>
@@ -860,6 +858,22 @@ function loadAtlas() {
 
 function frameRect(name) { return ATLAS.meta ? ATLAS.meta.frames[name] : null; }
 
+/* the menu logo is the same penguin sprite as in game: integer scale, hard pixels */
+function paintMenuLogo() {
+  const c = document.getElementById('logoPenguin');
+  if (!c || !ATLAS.ready) return;
+  const f = frameRect('p_idle#0');
+  if (!f) return;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, c.width, c.height);
+  const k = Math.max(1, Math.floor(Math.min(c.width / f[2], c.height / f[3])));
+  const w = f[2] * k, h = f[3] * k;
+  g.drawImage(ATLAS.img, f[0], f[1], f[2], f[3],
+    Math.floor((c.width - w) / 2), Math.floor((c.height - h) / 2), w, h);
+  return;
+}
+
 function animFrame(anim, t, speed) {
   const a = ATLAS.meta && ATLAS.meta.anims[anim];
   if (!a) return null;
@@ -1148,47 +1162,47 @@ const WORLDS = [
     sky: ['#08202a', '#1d4a52', '#79c6c0'], far: '#0f3440', mid: '#17505a', near: '#1e6a6a', ground: '#e9f7f4', groundDark: '#9dc4b8', accent: '#9be7d6',
     bg: { disc: 'sun', discX: 0.30, discY: 0.20, clouds: true, caps: 'snow', mid: 'pine' },
     tint: { h: 96, s: 0.42, l: 0.84 },
-    enemies: ['hunter', 'wolf', 'robot'], boss: 'Timber Colossus', bossAr: 'عملاق الخشب' },
+    enemies: ['hunter', 'wolf', 'bomber'], boss: 'Timber Colossus', bossAr: 'عملاق الخشب' },
   { id: 3, ar: 'قمم الجليد', en: 'Glacier Peaks', music: 'ice', weather: 'snow', dark: 0.02,
     sky: ['#0a1a33', '#2a5b8c', '#a9dcff'], far: '#1b3f63', mid: '#2a5d8a', near: '#3d7aa8', ground: '#f2fbff', groundDark: '#a9cfe6', accent: '#a9e8ff',
     bg: { disc: 'moon', discX: 0.22, discY: 0.13, clouds: true, caps: 'snow', mid: 'ice' },
     tint: { h: 200, s: 0.34, l: 0.9 },
-    enemies: ['wolf', 'eagle', 'hunter'], boss: 'Sky Talon', bossAr: 'مخلب السماء' },
+    enemies: ['wolf', 'eagle', 'hunter', 'turret'], boss: 'Sky Talon', bossAr: 'مخلب السماء' },
   { id: 4, ar: 'كهوف الكريستال', en: 'Crystal Caves', music: 'cave', weather: 'none', dark: 0.35,
     sky: ['#050d1c', '#132a4a', '#3f6ea8'], far: '#0b1a30', mid: '#14263f', near: '#1c3452', ground: '#d9e8ff', groundDark: '#7f95b8', accent: '#b197fc',
     bg: { disc: 'none', lowGlow: 'rgba(150,110,255,.20)', clouds: false, caps: 'none', mid: 'rock', roof: true, birds: false, stars: false },
     tint: { h: 248, s: 0.5, l: 0.78 },
-    enemies: ['golem', 'robot', 'hunter'], boss: 'Crystal Golem', bossAr: 'جولم الكريستال' },
+    enemies: ['golem', 'robot', 'hunter', 'burrower'], boss: 'Crystal Golem', bossAr: 'جولم الكريستال' },
   { id: 5, ar: 'البحيرة المتجمدة', en: 'Frozen Lake', music: 'ice', weather: 'snow', dark: 0.05,
     sky: ['#07203a', '#1f5f8c', '#8fd9ff'], far: '#123a5c', mid: '#1b547c', near: '#27708f', ground: '#eaf8ff', groundDark: '#a3c9dd', accent: '#63e6be',
     bg: { disc: 'moon', clouds: true, caps: 'snow', mid: 'ice' },
     tint: { h: 176, s: 0.4, l: 0.88 },
-    enemies: ['hunter', 'eagle', 'golem'], boss: 'Lake Serpent', bossAr: 'أفعى البحيرة', water: true },
+    enemies: ['hunter', 'eagle', 'golem', 'bomber'], boss: 'Lake Serpent', bossAr: 'أفعى البحيرة', water: true },
   { id: 6, ar: 'حافة العاصفة', en: 'Snowstorm Ridge', music: 'forest', weather: 'storm', dark: 0.16,
     sky: ['#0b1520', '#2b4457', '#8fb3c4'], far: '#132430', mid: '#1d3644', near: '#27485a', ground: '#f0f8ff', groundDark: '#a8c2cf', accent: '#cfe9ff',
     bg: { disc: 'none', lowGlow: 'rgba(205,228,246,.16)', clouds: true, caps: 'snow', mid: 'pine', birds: false },
     tint: { h: 208, s: 0.2, l: 0.86 },
-    enemies: ['wolf', 'eagle', 'robot', 'golem'], boss: 'Storm Caller', bossAr: 'مستدعي العاصفة' },
+    enemies: ['wolf', 'eagle', 'robot', 'golem', 'runner'], boss: 'Storm Caller', bossAr: 'مستدعي العاصفة' },
   { id: 7, ar: 'الأطلال القديمة', en: 'Ancient Ruins', music: 'cave', weather: 'none', dark: 0.22,
     sky: ['#12101f', '#3a3050', '#8f7fb0'], far: '#1d1830', mid: '#2b2344', near: '#3b3158', ground: '#e6e0f5', groundDark: '#9d93b8', accent: '#ffd166',
     bg: { disc: 'none', lowGlow: 'rgba(255,209,102,.12)', clouds: false, caps: 'none', mid: 'ruin', birds: false, stars: true },
     tint: { h: 262, s: 0.45, l: 0.78 },
-    enemies: ['golem', 'robot', 'wolf'], boss: 'Stone Sentinel', bossAr: 'حارس الحجر' },
+    enemies: ['golem', 'robot', 'wolf', 'turret'], boss: 'Stone Sentinel', bossAr: 'حارس الحجر' },
   { id: 8, ar: 'البركان الذائب', en: 'Volcano Thaw', music: 'boss', weather: 'ash', dark: 0.18,
     sky: ['#1c0a08', '#5c2318', '#e0793c'], far: '#2a100c', mid: '#43170f', near: '#63220f', ground: '#3a241f', groundDark: '#20140f', accent: '#ff8f5e',
     bg: { disc: 'none', lowGlow: 'rgba(255,120,50,.34)', clouds: false, caps: 'ash', mid: 'rock', embers: true, birds: false, stars: false },
     tint: { h: 6, s: 0.85, l: 0.62 },
-    enemies: ['golem', 'eagle', 'robot', 'wolf'], boss: 'Magma Titan', bossAr: 'طاغية الحمم', lava: true },
+    enemies: ['golem', 'eagle', 'robot', 'wolf', 'bomber'], boss: 'Magma Titan', bossAr: 'طاغية الحمم', lava: true },
   { id: 9, ar: 'قلعة السماء', en: 'Sky Citadel', music: 'forest', weather: 'none', dark: 0.06,
     sky: ['#0a1e3c', '#3f6fa8', '#cfe7ff'], far: '#25456b', mid: '#38628f', near: '#4d80ad', ground: '#f6fbff', groundDark: '#aecadd', accent: '#ffd166',
     bg: { disc: 'sun', discX: 0.66, discY: 0.11, clouds: true, caps: 'stone', mid: 'tower' },
     tint: { h: 206, s: 0.36, l: 0.88 },
-    enemies: ['eagle', 'robot', 'hunter', 'wolf'], boss: 'Cloud Knight', bossAr: 'فارس السحاب' },
+    enemies: ['eagle', 'robot', 'hunter', 'wolf', 'runner'], boss: 'Cloud Knight', bossAr: 'فارس السحاب' },
   { id: 10, ar: 'قصر الجليد', en: 'Ice Palace', music: 'cave', weather: 'snow', dark: 0.1,
     sky: ['#061024', '#1b3f6e', '#a9d8ff'], far: '#0d2242', mid: '#173765', near: '#22508a', ground: '#f4fbff', groundDark: '#a6c8e2', accent: '#b197fc',
     bg: { disc: 'moon', discX: 0.30, discY: 0.12, clouds: true, caps: 'snow', mid: 'ice' },
     tint: { h: 220, s: 0.4, l: 0.9 },
-    enemies: ['golem', 'robot', 'eagle', 'wolf', 'hunter'], boss: 'The Frozen King', bossAr: 'ملك الجليد' }
+    enemies: ['golem', 'robot', 'eagle', 'wolf', 'hunter', 'bomber', 'turret', 'burrower', 'runner'], boss: 'The Frozen King', bossAr: 'ملك الجليد' }
 ];
 
 const LEVELS_PER_WORLD = 10;
@@ -1241,6 +1255,13 @@ function generateBossArena(w) {
       { x: (cols - 10) * TILE, y: (11 - 1.4) * TILE }
     ],
     gems: [], enemies: [], movers: [], decor: [], crates: [], oneWays: [],
+    hazards: [
+      { type: 'icicle', x: 14 * TILE + 9, y: 6 * TILE, w: 14, h: 26 },
+      { type: 'saw', x: 22 * TILE, y: floorPx - 30, w: 22, h: 22, axis: 'h', range: TILE * 5, speed: 0.9, phase: 0.4 },
+      { type: 'hammer', x: 40 * TILE, y: 4 * TILE, w: 28, h: 28, range: TILE * 5.5, speed: 1.15, phase: 1.2 },
+      { type: 'icicle', x: 34 * TILE + 9, y: 6 * TILE, w: 14, h: 26 },
+      { type: 'saw', x: 24 * TILE, y: (floorY - 3) * TILE, w: 30, h: 30, axis: 'h', range: TILE * 4, speed: 1.1, phase: 0 }
+    ],
     waterPools: [], braziers, crystals,
     world: W, width: cols * TILE, height: rows * TILE,
     theme: W, seed: hashSeed(w, LEVELS_PER_WORLD),
@@ -1422,6 +1443,53 @@ function generateLevel(w, l) {
     });
   }
 
+  // ---- hazards ----
+  const hazards = [];
+  // icicles hanging from ceilings
+  for (let x = 12; x < cols - 12; x++) {
+    if (rng() > 0.07) continue;
+    for (let y = 1; y < rows - 3; y++) {
+      if (get(x, y) === T.AIR) continue;
+      if (get(x, y + 1) === T.AIR && get(x, y + 2) === T.AIR) {
+        hazards.push({ type: 'icicle', x: x * TILE + 9, y: y * TILE + TILE, w: 14, h: 26 });
+        break;
+      }
+    }
+  }
+  // spinning saws patrolling a line
+  for (let i = 0; i < 2 + Math.floor(w / 4); i++) {
+    const sx = 18 + Math.floor(rng() * (cols - 36));
+    if (heights[sx] <= 0) continue;
+    hazards.push({
+      type: 'saw', x: sx * TILE, y: (heights[sx] - 3) * TILE, w: 30, h: 30,
+      axis: rng() < 0.5 ? 'h' : 'v', range: TILE * (1 + Math.floor(rng() * 2)),
+      speed: 0.9 + rng() * 0.8, phase: rng() * 6.28
+    });
+  }
+  // swinging hammers
+  for (let i = 0; i < 1 + Math.floor(w / 5); i++) {
+    const hx = 20 + Math.floor(rng() * (cols - 40));
+    if (heights[hx] <= 0) continue;
+    hazards.push({
+      type: 'hammer', x: hx * TILE, y: (heights[hx] - 6) * TILE, w: 28, h: 28,
+      range: TILE * 1.7, speed: 1.2 + rng() * 0.5, phase: rng() * 6.28
+    });
+  }
+  // springs on the ground
+  for (let i = 0; i < 1 + Math.floor(w / 6); i++) {
+    const px2 = 16 + Math.floor(rng() * (cols - 32));
+    if (heights[px2] <= 0) continue;
+    hazards.push({ type: 'spring', x: px2 * TILE + 4, y: heights[px2] * TILE - 12, w: 24, h: 12 });
+  }
+  // crumbling ice over pits
+  for (let i = 0; i < 1 + Math.floor(w / 4); i++) {
+    const cx3 = 22 + Math.floor(rng() * (cols - 44));
+    movers.push({
+      x: cx3 * TILE, y: (baseY - 4) * TILE, w: TILE * 3, h: 12,
+      ox: cx3 * TILE, oy: (baseY - 4) * TILE, range: 0, speed: 0, horiz: true, phase: 0, crumble: true
+    });
+  }
+
   // ---- enemies ----
   if (!boss) {
     const pool = W.enemies;
@@ -1447,7 +1515,7 @@ function generateLevel(w, l) {
 
   const level = {
     w, l, boss, cols, rows, tiles, idx, get, set, heights,
-    spawn, goal, checkpoints, coins, fish, gems, enemies, movers, decor, crates, oneWays, waterPools,
+    spawn, goal, checkpoints, coins, fish, gems, enemies, movers, decor, crates, oneWays, waterPools, hazards,
     world: W, width: cols * TILE, height: rows * TILE,
     groundTop: baseY * TILE,
     theme: W, seed: hashSeed(w, l)
@@ -1460,10 +1528,16 @@ function generateLevel(w, l) {
   // first five levels teach, one idea each — nothing else is allowed to hurt you
   if (w === 1 && l <= 5) {
     level.hints = true;
-    if (l !== 3) level.enemies = [];
-    if (l === 3) {
-      level.enemies = level.enemies.slice(0, 1);
-      for (const e of level.enemies) { e.vx = Math.sign(e.vx || -1) * 26; e.slow = true; }
+    // teaching levels still have something to fight: 2-3 enemies, slow at first
+    const want = l <= 2 ? 2 : 3;
+    level.enemies = level.enemies.slice(0, want);
+    for (const e of level.enemies) { e.vx = Math.sign(e.vx || -1) * (l <= 2 ? 26 : 40); e.slow = l <= 2; }
+    // and one of them sits just ahead of the spawn, so the player meets it in the first seconds
+    const sx0 = Math.floor(level.spawn.x / TILE) + 11;
+    if (heights[sx0] > 0 && heights[sx0 - 1] === heights[sx0]) {
+      const t0 = W.enemies[0];
+      if (level.enemies[0]) level.enemies[0] = { type: t0, x: sx0 * TILE + 16, y: heights[sx0] * TILE - 4, level: 1, vx: -26, slow: l <= 2 };
+      else level.enemies.push({ type: t0, x: sx0 * TILE + 16, y: heights[sx0] * TILE - 4, level: 1, vx: -26, slow: l <= 2 });
     }
     if (l === 4 && !level.gems.length) {
       level.gems.push({ x: level.spawn.x + 9 * TILE, y: (baseY - 2) * TILE });
@@ -1486,6 +1560,137 @@ function tileAt(level, px, py) {
 }
 function isSolidTile(v) { return SOLID.has(v); }
 function solidAt(level, px, py) { return isSolidTile(tileAt(level, px, py)); }
+
+
+/* ===== 04a_hazards.js ===== */
+/* ============================================================
+   Hazards — icicles, spinning saws, swinging hammers,
+   crumbling ice platforms and springs. Art from the CC0 packs.
+   ============================================================ */
+'use strict';
+
+/* pixel-grid art for the blade: one character per block, so it stays hard-edged */
+const SAW_MAP = [
+  '.....#.....#.....',
+  '.....##...##.....',
+  '......#.#.#......',
+  '..#....###....#..',
+  '.##..#AAAAA#..##.',
+  '..#.#AAAAAAA#.#..',
+  '...#AAAAAAAAA#...',
+  '#.#AAABBBBBAAA#.#',
+  '.#.#AABBBBBAA#.#.',
+  '#.#AAABBBBBAAA#.#',
+  '...#AAAAAAAAA#...',
+  '..#.#AAAAAAA#.#..',
+  '.##..#AAAAA#..##.',
+  '..#....###....#..',
+  '......#.#.#......',
+  '.....##...##.....',
+  '.....#.....#.....'
+];
+const SAW_PAL = { '#': '#e8f4ff', A: '#9fc3dd', B: '#5f8aa8' };
+
+/* draw a character map as blocks of `unit` world pixels */
+function drawPixelMap(g, map, pal, x, y, unit) {
+  for (let r = 0; r < map.length; r++) {
+    const row = map[r];
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      if (ch === '.' || !pal[ch]) continue;
+      g.fillStyle = pal[ch];
+      g.fillRect(Math.round(x + c * unit), Math.round(y + r * unit), Math.ceil(unit), Math.ceil(unit));
+    }
+  }
+}
+
+class Hazard {
+  constructor(s) {
+    this.type = s.type;
+    this.x = s.x; this.y = s.y;
+    this.w = s.w || 16; this.h = s.h || 24;
+    this.ox = s.x; this.oy = s.y;
+    this.axis = s.axis || 'h';
+    this.range = s.range || 60;
+    this.speed = s.speed || 1.1;
+    this.phase = s.phase || 0;
+    this.t = 0; this.vy = 0; this.ang = 0;
+    this.state = 'idle';        // idle | falling | broken
+    this.sq = 0;                // spring squash
+    this.dead = false;
+  }
+
+  rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
+
+  update(dt, level, p) {
+    this.t += dt;
+    if (this.type === 'icicle') {
+      if (this.state === 'idle') {
+        const near = Math.abs(p.cx - (this.x + this.w / 2)) < 34 && p.y > this.y + this.h;
+        if (near) {
+          this.state = 'falling'; this.vy = 60;
+          Sound.tone({ freq: 880, type: 'triangle', dur: 0.07, vol: 0.05, slide: -520 });
+        }
+      } else if (this.state === 'falling') {
+        this.vy += 1500 * dt;
+        this.y += this.vy * dt;
+        const ground = tileAt(level, this.x + this.w / 2, this.y + this.h + 3);
+        if (ground || this.y > level.height + 40) {
+          this.dead = true;
+          Game.spawnParticles(this.x + this.w / 2, this.y + this.h, 12, '#e6f6ff', 2.2);
+          Game.shake(2, 0.08);
+        }
+      }
+    } else if (this.type === 'saw') {
+      const off = Math.sin(this.t * this.speed + this.phase) * this.range;
+      if (this.axis === 'h') { this.x = this.ox + off; this.y = this.oy; }
+      else { this.x = this.ox; this.y = this.oy + off; }
+      this.ang = this.t * 9;
+    } else if (this.type === 'hammer') {
+      const a = Math.sin(this.t * this.speed + this.phase) * 1.05;
+      this.ang = a;
+      this.x = this.ox + Math.sin(a) * this.range - 14;
+      this.y = this.oy + Math.cos(a) * this.range - 14;
+    } else if (this.type === 'spring') {
+      this.sq = Math.max(0, this.sq - dt * 4);
+    }
+  }
+
+  draw(g) {
+    if (!ATLAS.ready) return;
+    if (this.type === 'icicle') {
+      // a block of ceiling ice, pale and hanging
+      drawFrame(g, 'iceblock', this.x, this.y, this.w, this.h, false, { h: 200, s: 0.12, l: 1.30 });
+      g.fillStyle = '#f2fbff'; g.fillRect(this.x + 2, this.y + 2, 5, this.h - 6);
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(this.x + this.w - 6, this.y + 3, 3, this.h - 9);
+    } else if (this.type === 'saw') {
+      // a toothed blade on the pixel grid, spinning
+      g.save();
+      g.translate(this.x + this.w / 2, this.y + this.h / 2);
+      g.rotate(this.ang);
+      drawPixelMap(g, SAW_MAP, SAW_PAL, -this.w / 2, -this.h / 2, this.w / SAW_MAP.length);
+      g.restore();
+    } else if (this.type === 'hammer') {
+      // chain up to the pivot, then the brick head
+      const px = this.ox, py = this.oy;
+      const hx = this.x + 14, hy = this.y + 14;
+      const segs = 9;
+      for (let i = 1; i < segs; i++) {
+        const k = i / segs;
+        drawFrame(g, 'wire', px + (hx - px) * k - 6, py + (hy - py) * k - 6, 12, 12, false, { h: 205, s: 0.12, l: 1.15 });
+      }
+      // the head: a stone block, big enough to read as a swinging weight
+      drawFrame(g, 'stone', this.x - 4, this.y - 4, 36, 36, false, { h: 205, s: 0.15, l: 1.05 });
+      g.fillStyle = 'rgba(10,22,38,0.45)';
+      g.fillRect(this.x - 4, this.y + 26, 36, 6);
+    } else if (this.type === 'spring') {
+      // a snow mound that squashes and throws you up
+      const s = 1 - this.sq * 0.45;
+      drawFrame(g, 'mound', this.x - 2, this.y + this.h - this.h * s, this.w + 4, this.h * s, false, { h: 40, s: 0.5, l: 1.35 });
+      drawFrame(g, 'spark#0', this.x + this.w / 2 - 11, this.y - 14, 22, 22, false, { h: 44, s: 1.2, l: 1.2 });
+    }
+  }
+}
 
 
 /* ===== 04_entities.js ===== */
@@ -1740,13 +1945,20 @@ class Player {
     this.x += this.vx * dt;
     this.resolveX(level);
 
-    // Y
+    // Y — sub-stepped: a fast fall (spring launch, long drop) must never
+    // pass straight through a one-tile floor
     const preVy = this.vy;
-    this.y += this.vy * dt;
-    this.resolveY(level);
+    const dy = this.vy * dt;
+    const ySteps = Math.max(1, Math.ceil(Math.abs(dy) / 8));
+    for (let i = 0; i < ySteps; i++) {
+      this.y += dy / ySteps;
+      this.resolveY(level);
+      if (this.onGround || this.vy === 0) break;
+    }
 
     // moving platforms (solid from above)
     for (const m of Game.movers) {
+      if (m.gone) continue;
       const mr = m.rect();
       if (overlaps(this.x, this.y, this.w, this.h, mr.x, mr.y, mr.w, mr.h)) {
         if (this.vy >= 0 && this.y + this.h - this.vy * dt <= mr.y + 6) {
@@ -1874,12 +2086,22 @@ class IceShard {
    Enemies
    ============================================================ */
 const ENEMY_DEFS = {
-  hunter: { hp: 2, w: 24, h: 28, speed: 52, chase: 118, sight: 200, color: '#2f6f96', score: 10, kind: 'walker' },
-  wolf: { hp: 2, w: 34, h: 22, speed: 70, chase: 190, sight: 280, color: '#8ea9c9', score: 15, kind: 'walker' },
-  golem: { hp: 4, w: 34, h: 38, speed: 40, chase: 88, sight: 230, color: '#9fd8ff', score: 25, kind: 'walker' },
-  robot: { hp: 3, w: 26, h: 30, speed: 36, chase: 70, sight: 330, color: '#c7d7e8', score: 20, kind: 'shooter' },
-  eagle: { hp: 1, w: 30, h: 22, speed: 90, chase: 170, sight: 300, color: '#e8dcc0', score: 18, kind: 'flyer' }
+  // one sprite, one behaviour — the player must read each enemy differently
+  hunter:   { hp: 2, w: 24, h: 28, speed: 52, chase: 118, sight: 200, color: '#2f6f96', score: 10, kind: 'walker' },   // patrols, turns at walls and ledges
+  wolf:     { hp: 2, w: 34, h: 22, speed: 70, chase: 190, sight: 280, color: '#8ea9c9', score: 15, kind: 'walker' },   // leaps at you
+  golem:    { hp: 5, w: 34, h: 38, speed: 40, chase: 88,  sight: 230, color: '#9fd8ff', score: 25, kind: 'walker', armor: true }, // front plate: hit it from behind
+  robot:    { hp: 3, w: 26, h: 30, speed: 36, chase: 70,  sight: 330, color: '#c7d7e8', score: 20, kind: 'shooter' },  // fires ice shards
+  eagle:    { hp: 1, w: 30, h: 22, speed: 90, chase: 170, sight: 300, color: '#e8dcc0', score: 18, kind: 'flyer' },    // wavy flight, dives
+  bomber:   { hp: 2, w: 26, h: 26, speed: 48, chase: 132, sight: 230, color: '#ff9d5c', score: 20, kind: 'bomber' },   // runs in and explodes
+  turret:   { hp: 3, w: 30, h: 30, speed: 0,  chase: 0,   sight: 340, color: '#c7d7e8', score: 22, kind: 'turret' },   // planted, lobs shards upward
+  burrower: { hp: 3, w: 30, h: 24, speed: 64, chase: 150, sight: 250, color: '#9ad0b0', score: 24, kind: 'burrower' }, // digs under you and pops up
+  runner:   { hp: 2, w: 26, h: 26, speed: 96, chase: 270, sight: 400, color: '#e8a0b8', score: 26, kind: 'runner' }    // sprints flat out
 };
+
+function solidAt(level, x, y) {
+  const v = tileAt(level, x, y);
+  return v === T.GROUND || v === T.ICE || v === T.CRATE;
+}
 
 class Enemy {
   constructor(type, x, y, tier = 1) {
@@ -1900,8 +2122,42 @@ class Enemy {
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
 
+  explode() {
+    this.dead = true; this.deadT = 0;
+    Game.spawnParticles(this.cx, this.cy, 24, '#ff9d5c', 3.2);
+    Game.spawnParticles(this.cx, this.cy, 12, '#ffd166', 2.4);
+    Game.shake(6, 0.25);
+    Sound.noise({ dur: 0.3, vol: 0.18, freq: 240 });
+    const p = Game.player;
+    if (p && !p.dead && Math.hypot(p.cx - this.cx, p.cy - this.cy) < 74) p.hurt(1, this.cx);
+    Game.onEnemyKilled(this);
+  }
+
+  groundStep(dt, level) {
+    this.vy += 1700 * dt;
+    this.vy = Math.min(this.vy, 720);
+    this.x += this.vx * dt;
+    if (Math.abs(this.vx) > 4) this.dir = this.vx > 0 ? 1 : -1;
+    if (this.vx > 0 && solidAt(level, this.x + this.w, this.cy)) {
+      this.x = Math.floor((this.x + this.w) / TILE) * TILE - this.w - 0.01; this.vx = -Math.abs(this.vx); this.dir = -1;
+    } else if (this.vx < 0 && solidAt(level, this.x, this.cy)) {
+      this.x = Math.floor(this.x / TILE) * TILE + TILE + 0.01; this.vx = Math.abs(this.vx); this.dir = 1;
+    }
+    this.y += this.vy * dt;
+    this.onGround = false;
+    if (this.vy > 0 && solidAt(level, this.cx, this.y + this.h)) {
+      this.y = Math.floor((this.y + this.h) / TILE) * TILE - this.h; this.vy = 0; this.onGround = true;
+    }
+  }
+
   hit(dmg, fromX, knock = 1) {
     if (this.dead) return;
+    if (this.def.armor && dmg < 3 && Math.sign(fromX - this.cx) === (this.dir || 1)) {
+      // the plate faces you: sparks, no damage — go round the back
+      Sound.tone({ freq: 220, type: 'square', dur: 0.07, vol: 0.08, slide: -40 });
+      Game.spawnParticles(this.cx + (this.dir || 1) * 12, this.cy, 5, '#cfe9ff', 1.6);
+      return;
+    }
     this.hp -= dmg; this.hurtT = 0.25;
     this.vx += (this.cx < fromX ? -1 : 1) * 160 * knock;
     this.vy = -110;
@@ -1943,6 +2199,70 @@ class Enemy {
       this.x += this.vx * dt; this.y += this.vy * dt;
       this.y = clamp(this.y, TILE, level.height - TILE * 2);
       if (Math.abs(this.x - this.homeX) > 320) { this.x = this.homeX; }
+      return;
+    }
+
+    if (d0.kind === 'bomber') {
+      if (d < d0.sight && !player.dead) {
+        this.state = 'chase';
+        this.vx = approach(this.vx, dx > 0 ? d0.chase : -d0.chase, 340 * dt);
+        if (d < 48) {
+          this.state = 'fuse';
+          this.fuse = (this.fuse === undefined ? 0.35 : this.fuse) - dt;
+          if (this.fuse <= 0) { this.explode(); return; }
+        }
+      } else {
+        this.state = 'patrol';
+        this.vx = approach(this.vx, this.dir * d0.speed, 220 * dt);
+        if (Math.abs(this.x - this.homeX) > 90) this.dir = -this.dir;
+      }
+      this.groundStep(dt, level);
+      return;
+    }
+
+    if (d0.kind === 'turret') {
+      this.vx = 0;
+      this.shootCD -= dt;
+      if (d < d0.sight && this.shootCD <= 0 && !player.dead) {
+        this.shootCD = 1.9;
+        Game.projectiles.push(new IceShard(this.cx, this.y - 4, (player.cx - this.cx) * 0.35, -360));
+        Sound.tone({ freq: 380, type: 'square', dur: 0.09, vol: 0.07, slide: 140 });
+      }
+      return;
+    }
+
+    if (d0.kind === 'burrower') {
+      this.buried2 = (this.buried2 || 0) + dt;
+      if (this.state === 'hidden') {
+        this.buried -= dt;
+        this.x = approach(this.x, player.cx - this.w / 2, 240 * dt);
+        if (this.buried <= 0) { this.state = 'rise'; this.rise = 0.3; }
+        return;
+      }
+      if (this.state === 'rise') {
+        this.rise -= dt;
+        const k = 1 - Math.max(0, this.rise) / 0.3;
+        this.y = this.baseY - this.h * k;
+        if (this.rise <= 0) { this.state = 'patrol'; this.buried2 = 0; }
+        return;
+      }
+      if (d < d0.sight && Math.abs(dy) < 90 && !player.dead && this.buried2 > 1.3 && this.onGround) {
+        this.state = 'hidden'; this.buried = 1.1; this.buried2 = 0;
+        Game.spawnParticles(this.cx, this.baseY + this.h, 10, '#9ad0b0', 2);
+        Sound.noise({ dur: 0.2, vol: 0.1, freq: 420 });
+        return;
+      }
+      this.vx = approach(this.vx, this.dir * d0.speed, 200 * dt);
+      this.groundStep(dt, level);
+      if (this.onGround) this.baseY = this.y;
+      return;
+    }
+
+    if (d0.kind === 'runner') {
+      const sees = d < d0.sight && !player.dead;
+      const target = sees ? (dx > 0 ? d0.chase : -d0.chase) : this.dir * d0.speed;
+      this.vx = approach(this.vx, target, (sees ? 950 : 200) * dt);
+      this.groundStep(dt, level);
       return;
     }
 
@@ -2031,16 +2351,23 @@ class Boss {
     this.name = WORLDS.find(w => w.id === world)?.boss || 'Boss';
     this.nameAr = WORLDS.find(w => w.id === world)?.bossAr || 'زعيم';
     this.awake = false;
+    this.coreT = 0;          // weak point pulse
+    this.coreHit = 0;        // flash when the weak point is struck
   }
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
+  /* the glowing core on the boss: hit it and the damage doubles */
+  get coreX() { return this.cx; }
+  get coreY() { return this.y + this.h * 0.40; }
 
-  hit(dmg, fromX) {
-    if (this.dead || this.hurtT > 0.12) return;
+  hit(dmg, fromX, hitY) {
+    if (this.dead || this.hurtT > 0.12 || this.state === 'enter') return;
+    let weak = false;
+    if (hitY != null && Math.abs(hitY - this.coreY) < this.h * 0.26) { weak = true; dmg = dmg * 2; this.coreHit = 0.35; }
     if (this.state === 'stun') dmg = dmg * 2 + 1;      // punish window after a slam
     this.hp -= dmg; this.hurtT = 0.3;
-    Sound.bossHit(); Game.shake(2, 0.15);
-    Game.spawnParticles(this.cx, this.cy, 8, '#ffd166', 2.6);
+    Sound.bossHit(); Game.shake(weak ? 3 : 2, weak ? 0.22 : 0.15);
+    Game.spawnParticles(this.cx, weak ? this.coreY : this.cy, weak ? 14 : 8, weak ? '#7ff0ff' : '#ffd166', 2.6);
     this.phase = this.hp < this.maxHp * 0.35 ? 3 : this.hp < this.maxHp * 0.7 ? 2 : 1;
     if (this.hp <= 0) {
       this.dead = true; this.defeated = true; this.deadT = 0;
@@ -2055,8 +2382,34 @@ class Boss {
     if (this.hurtT > 0) this.hurtT -= dt;
     if (this.dead) { this.deadT += dt; this.vy += 1400 * dt; this.y += this.vy * dt; return; }
     if (!this.awake) {
-      if (Math.abs(player.cx - this.cx) < 420) { this.awake = true; Sound.setTrack('boss'); Game.banner(this.nameAr || this.name, 'BOSS'); }
-      else return;
+      if (Math.abs(player.cx - this.cx) < 420) {
+        this.awake = true; this.state = 'enter'; this.stateT = 0;
+        this.y -= 200; this.vy = 0;
+        Sound.setTrack('boss'); Game.banner(this.nameAr || this.name, 'BOSS');
+      } else return;
+    }
+    this.coreT += dt;
+    if (this.coreHit > 0) this.coreHit -= dt;
+    // entrance: drops into the arena, lands with a shockwave, then fights
+    if (this.state === 'enter') {
+      this.stateT += dt;
+      this.vy += 2000 * dt;
+      this.y += this.vy * dt;
+      this.onGround = false;
+      const floorY = this.y + this.h;
+      for (const tl of tilesIn(level, this.x, this.y, this.w, this.h)) {
+        if (!isSolidTile(tl.v)) continue;
+        const ty = tl.ty * TILE;
+        if (this.vy > 0 && floorY >= ty && this.y + this.h - this.vy * dt <= ty + 8) {
+          this.y = ty - this.h; this.vy = 0; this.onGround = true;
+        }
+      }
+      if (this.onGround && this.stateT > 0.2) {
+        this.state = 'idle'; this.stateT = 0; this.atkCD = 0.9;
+        Game.shake(4, 0.4); Sound.noise({ dur: 0.5, vol: 0.26, freq: 200, type: 'lowpass' });
+        Game.spawnParticles(this.cx, this.y + this.h, 18, '#e8f6ff', 3.2, 'ring');
+      }
+      return;
     }
     this.stateT += dt;
     this.atkCD -= dt;
@@ -2103,6 +2456,17 @@ class Boss {
       return;
     }
 
+    // crouch = the tell before a leap, same 0.42s warning as the charge
+    if (this.state === 'crouch') {
+      this.vx = approach(this.vx, 0, 1400 * dt);
+      this.applyGravity(dt, level);
+      if (this.stateT > 0.42) {
+        this.state = 'jump'; this.vy = -620 - this.phase * 40; this.vx = this.jumpDir * 120; this.stateT = 0;
+        Sound.noise({ dur: 0.18, vol: 0.16, freq: 420, type: 'lowpass' });
+      }
+      return;
+    }
+
     if (this.state === 'charge') {
       const before = this.x;
       this.vx = this.chargeDir * (230 + this.phase * 40);
@@ -2135,7 +2499,7 @@ class Boss {
         Sound.tone({ freq: 180, type: 'sawtooth', dur: 0.35, vol: 0.16, slide: 120 });
         this.atkCD = 1.1; this.stateT = 0;
       } else if (dist < 150 || pickAtk < 0.4) { this.state = 'windup'; this.chargeDir = dx > 0 ? 1 : -1; this.stateT = 0; this.atkCD = 1.9 - this.phase * 0.3; }
-      else if (pickAtk < 0.75) { this.state = 'jump'; this.vy = -620 - this.phase * 40; this.vx = sign(dx) * 120; this.stateT = 0; this.atkCD = 2.2 - this.phase * 0.3; }
+      else if (pickAtk < 0.75) { this.state = 'crouch'; this.jumpDir = sign(dx); this.stateT = 0; this.atkCD = 2.2 - this.phase * 0.3; }
       else {
         // spread shot
         const base = Math.atan2(player.cy - this.cy, dx);
@@ -2236,12 +2600,16 @@ const Backdrop = {
       for (let i = 1; i < NB; i++) {
         const y0 = Math.round(i * bandH);
         sg.fillStyle = css(cols[i], 1); sg.fillRect(0, y0, sw, shh - y0);
-        // 4 rows of checker around each seam: the two above belong to the lower band, the two below to the upper one
-        for (let r = 0; r < 4; r++) {
-          const yy = y0 - 2 + r;
+        // 8 rows of checker around each seam, 2x2 blocks, so the bands melt instead of meeting on a line
+        for (let r = 0; r < 8; r++) {
+          const yy = y0 - 4 + r;
           if (yy < 0 || yy >= shh) continue;
-          sg.fillStyle = css(r < 2 ? cols[i] : cols[i - 1], 1);
-          for (let x = (r % 2); x < sw; x += 2) sg.fillRect(x, yy, 1, 1);
+          const useLower = r < 4;
+          sg.fillStyle = css(useLower ? cols[i] : cols[i - 1], 1);
+          const off = (Math.floor(r / 2) % 2);
+          for (let x = off * 2; x < sw; x += 4) {
+            sg.fillRect(x, yy, 2, 1);
+          }
         }
       }
       Backdrop._sky = sc; Backdrop._skyKey = skyKey;
@@ -2253,7 +2621,7 @@ const Backdrop = {
 
     // far mountains
     const far = bgLayer('bg_far', { h: tint.h, s: 0.35, l: 0.82 });
-    const fs = 2;
+    const fs = 5.6;
     const fw = far.width * fs, fh = far.height * fs;
     const gTop = (lv.groundTop != null ? lv.groundTop : VH * 0.7);
     const fTop = gTop + 6 - camY - fh;
@@ -2262,7 +2630,16 @@ const Backdrop = {
       g.drawImage(far, Math.round(fShift + i * fw), Math.round(fTop), fw, fh);
     }
 
-    // no repeating tree band: one far ridge is enough depth, and the strip stays clean
+    // a nearer ridge, darker and slower than the far one: three clear depth layers, never an empty wall
+    const near = bgLayer('bg_far', { h: tint.h, s: 0.30, l: 0.52 });
+    const ns = 3.4, nw = near.width * ns, nh = near.height * ns;
+    const nTop = gTop + 14 - camY - nh;
+    const nShift = -((camX * 0.22) % nw);
+    for (let i = -1; i <= Math.ceil(VW / nw) + 1; i++) {
+      g.drawImage(near, Math.round(nShift + i * nw), Math.round(nTop), nw, nh);
+    }
+
+    // (no tree band: the ridges and snowfall carry the sky)
   }
 };
 
@@ -2271,6 +2648,18 @@ function solidTile(lv, x, y) {
   if (x < 0 || x >= lv.cols || y < 0 || y >= lv.rows) return y >= lv.rows;
   const v = lv.tiles[y * lv.cols + x];
   return v === T.GROUND || v === T.ICE || v === T.CRATE;
+}
+
+/* one tile of underground rock: two pack rock frames, block seams and
+   stones buried in it, so the ground under the crust is never a flat slab */
+function deepRock(g, wx, wy, x, y, tint, stones) {
+  // quiet dark depth: one flat colour; stones only in the row just under the crust
+  g.fillStyle = '#0b1725';
+  g.fillRect(wx, wy, TILE, TILE);
+  if (!stones) return;
+  const r = (x * 31 + y * 17) % 9;
+  if (r === 2) drawFrame(g, 'stonesmall', wx + 3, wy + 5, 11, 11, false, { h: tint.h, s: 0.10, l: 0.40 });
+  else if (r === 6) drawFrame(g, 'rock', wx + 2, wy + 3, 13, 13, false, { h: tint.h, s: 0.10, l: 0.34 });
 }
 
 function drawTerrain(g, lv, camX, camY, t) {
@@ -2282,10 +2671,12 @@ function drawTerrain(g, lv, camX, camY, t) {
   const y1 = Math.min(lv.rows - 1, Math.ceil((camY + VH) / TILE) + 1);
   const iceTint = { h: tint.h, s: tint.s, l: tint.l * 1.06 };
 
+  let firstSolidY = Infinity;
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       const v = lv.tiles[y * lv.cols + x];
       if (!v) continue;
+      if (v !== T.WATER && v !== T.SPIKE && y < firstSolidY) firstSolidY = y;
       const wx = x * TILE, wy = y * TILE;
       if (v === T.ONE) {
         const L = x > 0 && lv.tiles[y * lv.cols + x - 1] === T.ONE;
@@ -2310,18 +2701,39 @@ function drawTerrain(g, lv, camX, camY, t) {
         drawFrame(g, 'wire', wx, wy, TILE, TILE, false, tint);
       } else {
         const up = solidTile(lv, x, y - 1), dn = solidTile(lv, x, y + 1);
-        if (up) {                              // deep ground: flat dark, no repeating pattern
-          g.fillStyle = DEEP_ROCK;
-          g.fillRect(wx, wy, TILE, TILE);
+        if (up) {
+          deepRock(g, wx, wy, x, y, tint, !solidTile(lv, x, y - 2));
+          if (!solidTile(lv, x, y - 2)) {
+            // the row right under the crust catches the light
+            g.fillStyle = 'rgba(150,190,225,0.10)';
+            g.fillRect(wx, wy, TILE, 2);
+          }
           continue;
         }
-        // surface: a thin snow crust, then the rock falls away as flat dark
+        // surface: a thin snow crust, then rock under it
+        deepRock(g, wx, wy, x, y, tint);
         drawFrame(g, 'iceblock', wx, wy, TILE, TILE, false, { h: 200, s: 0.10, l: 1.18 });
         g.fillStyle = '#f4faff'; g.fillRect(wx, wy, TILE, 9);
         g.fillStyle = '#d7e8f5'; g.fillRect(wx, wy + 9, TILE, 3);
-        g.fillStyle = DEEP_ROCK; g.fillRect(wx, wy + 12, TILE, TILE - 12);
+        g.fillStyle = 'rgba(6,14,26,0.55)'; g.fillRect(wx, wy + 12, TILE, 2);
       }
     }
+  }
+
+  // rock keeps going below the level's last row, so the depth never turns into an empty slab
+  const yb = Math.max(lv.rows, Math.floor(camY / TILE));
+  const yEnd = Math.ceil((camY + VH) / TILE);
+  for (let y = yb; y <= yEnd; y++) {
+    for (let x = x0; x <= x1; x++) deepRock(g, x * TILE, y * TILE, x, y, tint);
+  }
+  // depth fade: rock darkens as it goes down, so the bottom of the frame has weight
+  const gTop = firstSolidY === Infinity ? VH : Math.max(VH * 0.35, firstSolidY * TILE - camY);
+  if (gTop < VH) {
+    const grad = g.createLinearGradient(0, gTop, 0, VH);
+    grad.addColorStop(0, 'rgba(6,14,24,0)');
+    grad.addColorStop(1, 'rgba(4,9,16,0.72)');
+    g.fillStyle = grad;
+    g.fillRect(0, gTop, VW, VH - gTop);
   }
 }
 
@@ -2351,7 +2763,11 @@ function drawArenaProps(g, lv, t) {
   const tint = worldTint(lv);
   if (lv.braziers) {
     for (const b of lv.braziers) {
-      drawFrame(g, 'spark#0', b.x - 20, b.y - 52, 40, 40, false, { h: 34, s: 1.3, l: 1.1 });
+      // a stone bowl standing on the floor, with the flame sitting in it
+      drawFrame(g, 'stone', b.x - 15, b.y - 24, 30, 24, false, { h: tint.h, s: 0.12, l: 0.72 });
+      g.fillStyle = '#1a2230';
+      g.fillRect(b.x - 12, b.y - 27, 24, 5);
+      drawFrame(g, 'spark#0', b.x - 16, b.y - 58, 32, 32, false, { h: 34, s: 1.25, l: 1.12 });
     }
   }
   if (lv.crystals) {
@@ -2393,18 +2809,18 @@ const FLAKES = [];
 function drawSnowfall(g, kind, t, camX, camY) {
   if (!ATLAS.ready || kind === 'none') return;
   if (!FLAKES.length) {
-    for (let i = 0; i < 34; i++) FLAKES.push({ x: Math.random(), y: Math.random(), s: rand(1.4, 3.2), sp: rand(0.05, 0.14), ph: Math.random() * 6.28 });
+    for (let i = 0; i < 70; i++) FLAKES.push({ x: Math.random(), y: Math.random(), s: rand(1.0, 2.2), sp: rand(0.05, 0.14), ph: Math.random() * 6.28 });
   }
   const heavy = kind === 'storm' ? 1.8 : 1;
   const ash = kind === 'ash';
-  const fr = animFrame('spark', t * 0.5, 1);
+  const fr = animFrame('dust', t * 0.4, 1);
   g.save();
-  g.globalAlpha = ash ? 0.5 : 0.85;
+  g.globalAlpha = ash ? 0.45 : 0.62;
   for (const f of FLAKES) {
     const yy = ((f.y + t * f.sp * heavy) % 1);
     const xx = (f.x + Math.sin(t * 0.7 + f.ph) * 0.01 + camX * 0.00002) % 1;
     const sz = f.s * (ash ? 0.8 : 1);
-    drawFrame(g, fr, xx * VW, yy * VH, sz * 2, sz * 2, false, ash ? { h: 20, s: 0.3, l: 0.5 } : null);
+    drawFrame(g, fr, xx * VW, yy * VH, sz * 2, sz * 2, false, ash ? { h: 20, s: 0.3, l: 0.5 } : { h: 200, s: 0.04, l: 1.55 });
   }
   g.restore();
 }
@@ -2460,8 +2876,8 @@ function drawPenguin(g, x, y, w, h, facing, state, t, opts) {
 }
 
 /* ---------- enemies ---------- */
-const ENEMY_SPRITE = { hunter: 8, wolf: 7, eagle: 5, robot: 1, golem: 3 };
-const ENEMY_DRAW = { hunter: 56, wolf: 48, eagle: 44, robot: 52, golem: 64 };
+const ENEMY_SPRITE = { hunter: 8, wolf: 7, eagle: 5, robot: 1, golem: 3, bomber: 9, turret: 2, burrower: 4, runner: 6 };
+const ENEMY_DRAW = { hunter: 56, wolf: 48, eagle: 44, robot: 52, golem: 64, bomber: 52, turret: 54, burrower: 50, runner: 50 };
 
 function drawEnemy(g, e, t) {
   if (!ATLAS.ready) return;
@@ -2483,8 +2899,8 @@ function drawEnemy(g, e, t) {
 /* ---------- boss ---------- */
 const BOSS_SPRITE = { 1: 3, 2: 2, 3: 1, 4: 3, 5: 2, 6: 1, 7: 3, 8: 2, 9: 1, 10: 3 };
 const BOSS_TINT = {
-  1: { h: 190, s: 0.9, l: 1.0 }, 2: { h: 90, s: 0.85, l: 0.95 }, 3: { h: 205, s: 0.8, l: 1.02 },
-  4: { h: 250, s: 1.0, l: 0.95 }, 5: { h: 165, s: 0.95, l: 1.0 }, 6: { h: 210, s: 0.5, l: 0.95 },
+  1: { h: 196, s: 0.34, l: 1.02 }, 2: { h: 96, s: 0.30, l: 1.0 }, 3: { h: 205, s: 0.32, l: 1.02 },
+  4: { h: 250, s: 0.36, l: 0.98 }, 5: { h: 165, s: 0.34, l: 1.0 }, 6: { h: 210, s: 0.26, l: 0.98 },
   7: { h: 265, s: 0.6, l: 0.9 }, 8: { h: 5, s: 1.25, l: 0.85 }, 9: { h: 45, s: 1.1, l: 1.05 },
   10: { h: 220, s: 1.0, l: 1.05 }
 };
@@ -2494,8 +2910,8 @@ function bossDrawSize(world) {
   const f = frameRect(animFrame('b' + idx + '_idle', 0, 1) || ('b' + idx + '_idle#0'));
   if (!f) return { w: VW * 0.50, h: VH * 0.34 };
   // about 3.5x a normal enemy tall, and never wider than the frame
-  let dh = Math.min(VH * 0.42, 205), dw = dh * (f[2] / f[3]);
-  const maxW = VW * 0.62;
+  let dh = Math.min(VH * 0.32, 158), dw = dh * (f[2] / f[3]);
+  const maxW = VW * 0.54;
   if (dw > maxW) { dw = maxW; dh = dw * (f[3] / f[2]); }
   return { w: dw, h: dh };
 }
@@ -2531,30 +2947,44 @@ function drawBoss(g, b, t, lv) {
   drawFrame(g, name, cx - dw / 2, feet - dh, dw, dh, b.vx > 0, tint);
   g.globalAlpha = 1;
 
-  if (b.state === 'windup') {
+  if (b.state === 'windup' || b.state === 'crouch') {
     g.save();
     g.globalAlpha = 0.5 + Math.sin(t * 22) * 0.3;
     drawFrame(g, 'spark#0', cx - 24, feet - dh - 26, 48, 48, false, { h: 40, s: 1.4, l: 1.1 });
     g.restore();
   }
+
+  // weak point: the glowing core, always visible, double damage
+  const cy0 = b.coreY;
+  const pulse = 1 + Math.sin((b.coreT || 0) * 5) * 0.12;
+  g.save();
+  g.globalAlpha = b.coreHit > 0 ? 1 : 0.85;
+  g.globalAlpha = 0.9;
+  drawFrame(g, 'spark#0', cx - 12 * pulse, cy0 - 12 * pulse, 24 * pulse, 24 * pulse, false,
+    b.coreHit > 0 ? { h: 40, s: 1.4, l: 1.4 } : { h: 186, s: 1.2, l: 1.35 });
+  g.globalAlpha = 0.45 + Math.sin((b.coreT || 0) * 5) * 0.25;
+  drawFrame(g, 'spark#1', cx - 24 * pulse, cy0 - 24 * pulse, 48 * pulse, 48 * pulse, false, { h: 186, s: 1.1, l: 1.35 });
+  g.restore();
+  g.globalAlpha = 1;
 }
 
 /* ---------- pickups ---------- */
 function drawCoin(g, x, y, t, ph) {
   if (!ATLAS.ready) return;
   const name = animFrame('coin', t + (ph || 0), 1) || 'coin#0';
-  drawFrame(g, name, x - 16, y - 16, 32, 32, false, null);
+  drawFrame(g, name, x - 10, y - 10, 20, 20, false, null);
 }
 
 function drawFish(g, x, y, t, ph) {
   if (!ATLAS.ready) return;
-  drawFrame(g, 'sushi', x - 20, y - 20 + Math.sin(t * 2.4 + (ph || 0)) * 3, 40, 40, false, null);
+  drawFrame(g, 'fish', x - 13, y - 13 + Math.sin(t * 2.4 + (ph || 0)) * 3, 26, 26, false, null);
 }
 
 function drawGem(g, x, y, t, ph) {
   if (!ATLAS.ready) return;
   const b = Math.sin(t * 3 + (ph || 0)) * 3;
-  drawFrame(g, 'gift', x - 22, y - 22 + b, 44, 44, false, null);
+  drawFrame(g, 'iceblock', x - 13, y - 13 + b, 26, 26, false, { h: 195, s: 0.55, l: 1.35 });
+  drawFrame(g, 'spark#1', x - 18, y - 18 + b, 36, 36, false, { h: 190, s: 0.9, l: 1.3 });
 }
 
 /* ---------- particles ---------- */
@@ -2610,7 +3040,7 @@ const Camera = {
     } else {
       this.tx = clamp(p.cx + lookX - VW / 2, 0, Math.max(0, level.width - VW));
     }
-    this.ty = clamp(p.cy + lookY - VH / 2, 0, Math.max(0, level.height - VH + 54));
+    this.ty = clamp(p.cy + lookY - VH * 0.56, 0, Math.max(0, level.height - VH + 150));
     const k = 1 - Math.pow(0.0012, clamp(dt || 0, 0, 0.05));
     if (!isFinite(this.tx)) this.tx = 0;
     if (!isFinite(this.ty)) this.ty = 0;
@@ -2692,11 +3122,13 @@ const Game = {
         if (v === T.GROUND || v === T.ICE || v === T.CRATE) { b.y = ty * TILE - b.h; break; }
       }
     }
+    this.hazards = (lv.hazards || []).map(h => new Hazard(h));
     this.projectiles = [];
     this.particles = [];
     this.movers = lv.movers.map(m => ({
       x: m.x, y: m.y, w: m.w, h: m.h, ox: m.ox, oy: m.oy, range: m.range, speed: m.speed,
       horiz: m.horiz, phase: m.phase, vx: 0, vy: 0, t: 0,
+      crumble: !!m.crumble, ctimer: 0, gone: false, crespawn: 0,
       rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
     }));
     this.pickups = {
@@ -2868,6 +3300,46 @@ const Game = {
       else { m.y = m.oy + off; m.vy = (m.y - py) / Math.max(d, 0.0001); m.vx = 0; }
     }
 
+    // hazards
+    for (const h of this.hazards) {
+      h.update(d, lv, p);
+      if (h.dead) continue;
+      if (h.type === 'spring') {
+        if (p.vy >= -20 && overlaps(p.x, p.y, p.w, p.h, h.x, h.y - 4, h.w, h.h + 6)) {
+          p.vy = -820; p.jumpsLeft = 2; p.onGround = false; p.sq = -0.7; h.sq = 1;
+          Sound.jump(); this.shake(2.5, 0.1);
+          this.spawnParticles(h.x + h.w / 2, h.y, 8, '#ffd166', 2);
+        }
+        continue;
+      }
+      if (h.type === 'icicle' && h.state === 'idle') continue;   // a hanging icicle only hurts once it drops
+      if (overlaps(p.x, p.y, p.w, p.h, h.x, h.y, h.w, h.h)) p.hurt(1, h.x + h.w / 2);
+    }
+    this.hazards = this.hazards.filter(h => !h.dead);
+
+    // crumbling ice: stand on it and it gives way
+    for (const m of this.movers) {
+      if (!m.crumble) continue;
+      if (m.gone) {
+        m.crespawn += d;
+        if (m.crespawn > 4) { m.gone = false; m.ctimer = 0; m.crespawn = 0; }
+        continue;
+      }
+      const standing = p.onGround && Math.abs((p.y + p.h) - m.y) < 8 &&
+        p.x + p.w > m.x && p.x < m.x + m.w;
+      if (standing) {
+        m.ctimer += d;
+        if (m.ctimer > 0.45) {
+          m.gone = true;
+          this.spawnParticles(m.x + m.w / 2, m.y + 6, 16, '#cfe9ff', 2.4);
+          Sound.noise({ dur: 0.2, vol: 0.12, freq: 500 });
+          this.shake(2, 0.1);
+        }
+      } else if (m.ctimer > 0) {
+        m.ctimer = Math.max(0, m.ctimer - d * 0.5);
+      }
+    }
+
     // enemies
     for (const e of this.enemies) {
       e.update(d, lv, p);
@@ -2909,7 +3381,7 @@ const Game = {
           if (overlaps(pr.x - pr.r, pr.y - pr.r, pr.r * 2, pr.r * 2, e.x, e.y, e.w, e.h)) { e.hit(1, pr.x, 0.6); pr.dead = true; break; }
         }
         if (this.boss && !this.boss.dead && overlaps(pr.x - pr.r, pr.y - pr.r, pr.r * 2, pr.r * 2, this.boss.x, this.boss.y, this.boss.w, this.boss.h)) {
-          this.boss.hit(2, pr.x); pr.dead = true;
+          this.boss.hit(2, pr.x, pr.y); pr.dead = true;
         }
         // break crates
         const tx = Math.floor(pr.x / TILE), ty = Math.floor(pr.y / TILE);
@@ -2989,8 +3461,9 @@ const Game = {
     // numbers pop when they change instead of swapping silently
     const bump = (el, val) => {
       if (!el) return;
-      if (el.textContent === String(val)) return;
-      el.textContent = val;
+      const txt = num(val);
+      if (el.textContent === txt) return;
+      el.textContent = txt;
       const holder = el.parentElement;
       if (!holder) return;
       holder.classList.add('bump');
@@ -3011,18 +3484,20 @@ const Game = {
         const lost = i >= p.hp;
         if (h2.classList.contains('lost') !== lost) h2.classList.toggle('lost', lost);
       });
-      const ef = $('energyFill');
-      if (ef) {
-        const pct = p.energy / p.maxEnergy * 100;
-        ef.style.width = pct + '%';
-        ef.style.opacity = pct < 25 ? '0.65' : '1';
+      const eb = $('energyBar');
+      if (eb) {
+        const cells = eb.children, n = Math.round(p.energy / p.maxEnergy * cells.length);
+        for (let i = 0; i < cells.length; i++) cells[i].classList.toggle('on', i < n);
       }
     }
     const lp = $('levelName');
     if (lp && this.level) {
       const W = worldById(this.level.w);
       const ar = SAVE.settings.lang === 'ar';
-      lp.textContent = `${this.level.w}-${this.level.l} · ${ar ? W.ar : W.en}`;
+      // the world-level number stays left-to-right even inside an Arabic line
+      const key = this.level.w + '-' + this.level.l;
+      const html = '<span dir="ltr">' + num(key) + '</span>';
+      if (lp._html !== html) { lp._html = html; lp.innerHTML = html; }
     }
   },
 
@@ -3073,8 +3548,8 @@ const Game = {
 
     // everything under the ground line is flat dark rock: pits read as depth, not sky
     const groundTopY = (lv.groundTop != null ? lv.groundTop : VH * 0.7);
-    g.fillStyle = DEEP_ROCK;
-    g.fillRect(Camera.x, groundTopY, VW, VH + 8);
+    g.fillStyle = '#0b1725';
+    g.fillRect(Math.floor(Camera.x), groundTopY, VW + 16, VH + 16);
     drawTerrain(g, lv, Camera.x, Camera.y, this.t);
     drawArenaProps(g, lv, this.t);
 
@@ -3087,12 +3562,24 @@ const Game = {
 
     // moving platforms — ice blocks
     for (const m of this.movers) {
+      if (m.gone) continue;
       if (m.x + m.w < Camera.x - 60 || m.x > Camera.x + VW + 60) continue;
+      if (m.crumble && m.ctimer > 0.05) {
+        const j = Math.sin(this.t * 40) * 1.6;
+        drawFrame(g, 'iceblock', m.x + j, m.y, m.w, m.h + 10, false, { h: 200, s: 0.10, l: 1.10 });
+        continue;
+      }
       const n = Math.max(1, Math.round(m.w / TILE));
       for (let i = 0; i < n; i++) {
         drawFrame(g, 'iceblock', m.x + i * TILE, m.y, TILE, TILE + 6, false, worldTint(lv));
       }
       drawFrame(g, 'iceblock', m.x + m.w - TILE, m.y, TILE, TILE + 6, false, worldTint(lv));
+    }
+
+    // hazards
+    for (const h of this.hazards) {
+      if (h.x + h.w < Camera.x - 80 || h.x > Camera.x + VW + 80) continue;
+      h.draw(g);
     }
 
     // pickups
@@ -3165,7 +3652,7 @@ const Game = {
     // boss plate — name and health, big enough to read on a phone
     if (this.boss && this.boss.awake && !this.boss.dead) {
       const b = this.boss;
-      const pw = Math.min(VW - 28, 220), px = (VW - pw) / 2, py = 74, ph = 40;
+      const pw = Math.min(VW - 28, 220), px = (VW - pw) / 2, py = 56, ph = 38;
       g.fillStyle = '#0d1b30';
       g.fillRect(px, py, pw, ph);
       g.strokeStyle = '#cfe9ff'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
@@ -3191,10 +3678,12 @@ const Game = {
     }
 
     // tutorial hint, first seconds of the first five levels
-    if (this.hint) {
+    if (this.hint && this.bannerT <= 0) {
       g.font = '700 12px "Cairo",system-ui,sans-serif';
       const tw = Math.min(g.measureText(this.hint).width + 26, VW - 20);
-      const hx = (VW - tw) / 2, hy = 74;
+      const px0 = clamp(p.cx - Camera.x - tw / 2, 8, VW - tw - 8);
+      const hy = clamp(p.y - Camera.y - 52, 64, VH * 0.62);
+      const hx = px0;
       g.fillStyle = '#0d1b30';
       g.fillRect(hx, hy, tw, 26);
       g.strokeStyle = '#cfe9ff'; g.lineWidth = 2; g.strokeRect(hx + 1, hy + 1, tw - 2, 24);
@@ -3226,8 +3715,30 @@ function roundRect(g, x, y, w, h, r) {
 function heartEl() {
   const d = document.createElement('div');
   d.className = 'heart';
-  d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.1-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.6C20 15.9 12 21 12 21z" fill="#ff6b8b" stroke="#ffd0da" stroke-width="1.4"/></svg>';
+  const c = document.createElement('canvas');
+  const f = frameRect('heart');
+  c.width = f ? f[2] : 16; c.height = f ? f[3] : 16;
+  d.appendChild(c);
+  if (f && ATLAS.ready) {
+    const g2 = c.getContext('2d');
+    g2.imageSmoothingEnabled = false;
+    g2.drawImage(ATLAS.img, f[0], f[1], f[2], f[3], 0, 0, c.width, c.height);
+  }
   return d;
+}
+
+/* the HUD icons are the game's own pixel art, not vector shapes */
+function paintHudIcons() {
+  if (!ATLAS.ready) return;
+  document.querySelectorAll('canvas.ico[data-frame]').forEach(c => {
+    const f = frameRect(c.dataset.frame);
+    if (!f) return;
+    c.width = f[2]; c.height = f[3];
+    const g2 = c.getContext('2d');
+    g2.imageSmoothingEnabled = false;
+    g2.clearRect(0, 0, c.width, c.height);
+    g2.drawImage(ATLAS.img, f[0], f[1], f[2], f[3], 0, 0, c.width, c.height);
+  });
 }
 
 
@@ -3629,6 +4140,8 @@ const UI = {
 window.addEventListener('load', () => {
   loadAtlas().catch(e => console.warn('atlas failed', e)).then(() => {
     Game.init();
+    paintMenuLogo();
+    paintHudIcons();
     localizeDigits();
     // iOS viewport fix
     setTimeout(() => { resize(); window.scrollTo(0, 0); }, 120);
