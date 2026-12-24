@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-24T11:59">
+<meta name="penguin-build" content="2026-12-24T12:04">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1270,7 +1270,10 @@ function generateBossArena(w) {
   for (let x = cols - 12; x <= cols - 5; x++) set(x, 11, T.ONE);
   // centre high platform
   for (let x = 24; x <= 31; x++) set(x, 8, T.ONE);
-  // no ice inlays: the arena floor is one clean snow line
+  // world 1 and 10: the arena floor is ice, the same surface the player learned on
+  if (w === 1 || w === 10) {
+    for (let x = 3; x < cols - 3; x++) if (x % 7 < 3) set(x, floorY, T.ICE);
+  }
 
   const floorPx = floorY * TILE;
   const braziers = [];
@@ -1297,73 +1300,20 @@ function generateBossArena(w) {
     theme: W, seed: hashSeed(w, LEVELS_PER_WORLD), mech: WORLD_MECH[w],
     groundTop: floorY * TILE          // the arena floor row, same anchor every other level uses
   };
+  // world 3: two moving platforms in the arena, so a slam can be dodged off the floor
+  if (w === 3) {
+    level.movers.push({ x: 12 * TILE, y: (floorY - 4) * TILE, w: TILE * 2.4, h: TILE * 0.5,
+      ox: 12 * TILE, oy: (floorY - 4) * TILE, range: TILE * 6, speed: 0.9, horiz: true, phase: 0 });
+    level.movers.push({ x: 40 * TILE, y: (floorY - 6) * TILE, w: TILE * 2.4, h: TILE * 0.5,
+      ox: 40 * TILE, oy: (floorY - 6) * TILE, range: TILE * 5, speed: 1.05, horiz: true, phase: 2.1 });
+  }
   level.bossEntity = { type: 'boss', x: 38 * TILE, y: floorPx - 4 * TILE, world: w };
-  // world 6: a ceiling to walk on when gravity flips, and pads that flip it
-  if (w === 6 && !boss) {
+  // world 6: a ceiling to walk on when the arena's gravity flips, and pads that flip it
+  if (w === 6) {
     for (let cx = 0; cx < cols; cx++) for (let cy = 0; cy < 3; cy++) set(cx, cy, T.GROUND);
-    const pads = [];
-    for (let i = 0; i < 5; i++) {
-      const px2 = Math.floor(cols * (0.18 + i * 0.16));
-      if (heights[px2] > 0) pads.push({ type: 'gravpad', x: px2 * TILE + 8, y: (heights[px2] - 1) * TILE, w: TILE - 16, h: 10 });
-    }
-    level.hazards = (level.hazards || []).concat(pads);
-  }
-
-  // world 7: the floor melts where it glows. Standing still is what kills you.
-  if (w === 7 && !boss) {
-    level.hot = [];
-    for (let cx = 10; cx < cols - 10; cx++) {
-      if (heights[cx] > 0 && heights[cx - 1] === heights[cx] && heights[cx + 1] === heights[cx] && (cx * 7919) % 11 === 0) level.hot.push(cx);
-    }
-  }
-
-  // world 8: magnets pull you in and shove you away
-  if (w === 8 && !boss) {
-    level.magnets = [];
-    for (let i = 0; i < 4; i++) {
-      const mx = Math.floor(cols * (0.2 + i * 0.18));
-      if (heights[mx] > 0) level.magnets.push({ x: mx * TILE + TILE / 2, y: (heights[mx] - 3) * TILE, r: 150, power: i % 2 === 0 ? 1 : -1 });
-    }
-  }
-
-  // world 9: time runs at a different speed inside the ring
-  if (w === 9 && !boss) {
-    level.timeZones = [];
     for (let i = 0; i < 3; i++) {
-      const zx = Math.floor(cols * (0.28 + i * 0.22));
-      level.timeZones.push({ x: zx * TILE - TILE * 2, y: 0, w: TILE * 5, h: rows * TILE, scale: i % 2 === 0 ? 0.45 : 1.7 });
-    }
-  }
-
-  // world 3 is about timing: rides that only work on the beat
-  if (w === 3 && !boss) {
-    let added = 0;
-    for (let cx = 14; cx < cols - 14 && added < 4; cx++) {
-      if (heights[cx] >= 0 || heights[cx - 1] < 0) continue;
-      let end = cx;
-      while (end < cols && heights[end] < 0) end++;
-      const gw = end - cx;
-      if (gw < 2) { cx = end; continue; }
-      const surf = heights[cx - 1];
-      const my = (surf - 1) * TILE;
-      movers.push({
-        x: (cx - 1) * TILE, y: my, w: TILE * 2.2, h: TILE * 0.5,
-        ox: (cx - 1) * TILE, oy: my, range: Math.max(TILE, gw * TILE - TILE * 1.6),
-        speed: 1.0 + added * 0.18, horiz: true, phase: added * 1.7
-      });
-      added++; cx = end;
-    }
-    for (let i = 0; i < oneWays.length && added < 7; i += 2) {
-      const ow = oneWays[i];
-      const surf = heights[ow.x];
-      if (surf <= 0 || surf - ow.y < 3) continue;
-      const my = (ow.y + 2) * TILE;
-      movers.push({
-        x: ow.x * TILE, y: my, w: TILE * 2, h: TILE * 0.5,
-        ox: ow.x * TILE, oy: my, range: (surf - ow.y - 2) * TILE * 0.45,
-        speed: 0.85, horiz: false, phase: i
-      });
-      added++;
+      const px2 = 12 + i * 14;
+      level.hazards.push({ type: 'gravpad', x: px2 * TILE + 8, y: (floorY - 1) * TILE, w: TILE - 16, h: 10 });
     }
   }
   extendBedrock(level, 12);
@@ -2071,9 +2021,12 @@ class Player {
       const reversing = this.onGround && moveAxis !== 0 && Math.abs(this.vx) > 90 && sign(moveAxis) !== sign(this.vx);
       if (reversing && this.turnT <= 0) this.turnT = 0.075;
       if (this.turnT > 0 && this.onGround) this.sq = Math.max(this.sq, 0.20);
-      const acc = (this.onGround ? B.accel : B.airAccel) * (this.turnT > 0 ? 0.28 : 1);
+      // world 1 / 10: ice under the feet means the penguin slides and turns slowly
+      const onIce = this.onGround && Game.level &&
+        Game.level.get(Math.floor(this.cx / TILE), Math.floor((this.bottom + 2) / TILE)) === T.ICE;
+      const acc = (this.onGround ? B.accel : B.airAccel) * (this.turnT > 0 ? 0.28 : 1) * (onIce ? 0.42 : 1);
       this.vx = approach(this.vx, target, acc * dt * (this.onGround ? 1 : 0.85));
-      if (moveAxis === 0 && this.onGround) this.vx = approach(this.vx, 0, B.friction * dt);
+      if (moveAxis === 0 && this.onGround) this.vx = approach(this.vx, 0, B.friction * dt * (onIce ? 0.16 : 1));
     }
 
     /* --- slide --- */
@@ -2646,6 +2599,7 @@ class Boss {
     this.stateT += dt;
     this.atkCD -= dt;
     if (this.summonCD > 0) this.summonCD -= dt;
+    this.mechTick(dt, level, player);
 
     // wind-up before a charge: the tell the player reads
     if (this.state === 'windup') {
@@ -2791,6 +2745,128 @@ class Particle {
     this.rot += this.vr * dt;
   }
 }
+
+
+/* ===== 04b_bossmech.js ===== */
+/* ===== boss mechanics: every boss is an exam of its world's idea ===== */
+Boss.prototype.mechInit = function (level) {
+  this.mech = WORLD_MECH[this.world];
+  this.mechT = 0; this.heatWave = 0; this.magSign = 1; this.heatHit = false;
+  if (this.mech === 'time' && level.timeZones) {
+    this.zone = { x: this.cx - 96, w: 192, scale: 0.45, bossZone: true };
+    level.timeZones.push(this.zone);
+  }
+};
+
+Boss.prototype.mechTick = function (dt, level, player) {
+  if (!this.mech) this.mechInit(level);
+  const p = player, G = Game;
+  if (!p || p.dead) return;
+  this.mechT += dt;
+  if (G.bossTellCD > 0) G.bossTellCD -= dt;
+  const ph = this.phase;
+  const tell = (txt) => { if (G.bossTellCD <= 0) { G.bossTellCD = 3.4; G.banner(txt, ''); } };
+
+  switch (this.mech) {
+    case 'ice':
+      // the arena floor is ice: momentum carries you past the boss (Player ice physics)
+      break;
+
+    case 'wind': {
+      G.bossMods.windMul = 1 + 0.5 * ph;
+      if (G.bossMods.gust > 0) G.bossMods.gust = Math.max(0, G.bossMods.gust - dt * 0.9);
+      if (this.mechT > 5.0) {
+        this.mechT = 0; G.bossMods.gust = 1;
+        G.shake(2.5, 0.3); tell('الريح هبّت');
+      }
+      break;
+    }
+
+    case 'platform':
+      // the slam shockwave runs along the floor: the moving platforms are the safe ground
+      if (this.mechT > 7.5 && this.state === 'idle') {
+        this.mechT = 0;
+        this.state = 'crouch'; this.jumpDir = sign(p.cx - this.cx); this.stateT = 0; this.atkCD = 2.2;
+      }
+      break;
+
+    case 'water': {
+      const rise = ph - 1;                       // phase 2 floods a row, phase 3 floods two
+      if (rise > 0 && rise !== this.flooded) {
+        for (let cx = 3; cx < level.cols - 3; cx++) {
+          for (let cy = 15 - rise; cy < 15; cy++) {
+            if (level.get(cx, cy) === T.AIR) level.set(cx, cy, T.WATER);
+          }
+        }
+        this.flooded = rise;
+        G.shake(2, 0.5); G.spawnParticles(p.cx, p.bottom, 14, '#8fd4ff', 2.6);
+        tell('المية بتعلى');
+      }
+      break;
+    }
+
+    case 'dark':
+      G.bossMods.darkR = 1 - 0.12 * ph;          // the light shrinks as the fight goes on
+      break;
+
+    case 'gravity':
+      if (this.mechT > 5.5) {
+        this.mechT = 0;
+        if ((p.gravCD || 0) <= 0) {
+          p.grav = -(p.grav || 1); p.gravCD = 0.7; p.vy = 0; p.onGround = false;
+          G.spawnParticles(p.cx, p.cy, 14, '#b197fc', 2.4); G.shake(2, 0.2);
+          tell('الجاذبية اتقلبت');
+        }
+      }
+      break;
+
+    case 'heat':
+      if (this.heatWave > 0) {
+        this.heatWave -= dt;
+        if (p.onGround && !this.heatHit) { this.heatHit = true; p.hurt(1, this.cx); }
+        if (this.heatWave <= 0) this.heatHit = false;
+      } else if (this.mechT > 3.4) {
+        this.mechT = 0; this.heatWave = 1.0; this.heatHit = false;
+        G.spawnParticles(p.cx, p.bottom, 16, '#ff9d5c', 2.6); G.shake(1.5, 0.25);
+        tell('الأرض بتولّع');
+      }
+      break;
+
+    case 'magnet': {
+      const dx = this.cx - p.cx, dy = this.cy - p.cy, dist = Math.hypot(dx, dy) || 1;
+      if (dist < 320) {
+        const f = (1 - dist / 320) * 900 * this.magSign;
+        p.vx = clamp(p.vx + (dx / dist) * f * dt, -430, 430);
+        if (!p.onGround) p.vy = clamp(p.vy + (dy / dist) * f * 0.5 * dt, -430, 430);
+      }
+      if (this.mechT > 2.6) {
+        this.mechT = 0; this.magSign = -this.magSign;
+        tell(this.magSign > 0 ? 'بيجذبك' : 'بيدفعك');
+      }
+      break;
+    }
+
+    case 'time':
+      if (this.zone) this.zone.x = this.cx - 96;
+      if (p.cx > this.cx - 96 && p.cx < this.cx + 96) { p.vx *= 0.90; p.vy *= 0.96; }
+      break;
+
+    case 'mix':
+      if (ph === 1) { G.bossMods.windMul = 1.4; }
+      else if (ph === 2) { G.bossMods.darkR = 0.82; }
+      else {
+        G.bossMods.windMul = 1.25; G.bossMods.darkR = 0.8;
+        if (this.mechT > 5.5) {
+          this.mechT = 0;
+          if ((p.gravCD || 0) <= 0) {
+            p.grav = -(p.grav || 1); p.gravCD = 0.7; p.vy = 0; p.onGround = false;
+            G.shake(2, 0.2);
+          }
+        }
+      }
+      break;
+  }
+};
 
 
 /* ===== 05a_render_bg.js ===== */
@@ -3450,6 +3526,9 @@ const Game = {
   startLevel(w, l) {
     this.level = generateLevel(w, l);
     const lv = this.level;
+    // per-fight boss modifiers, reset on every level: each boss bends one world rule
+    this.bossMods = { windMul: 1, gust: 0, darkR: 1 };
+    this.bossTellCD = 0;
     this.player = new Player(lv);
     this.enemies = lv.enemies.map(e => new Enemy(e.type, e.x, e.y, e.level));
     this.boss = lv.boss ? new Boss(lv.bossEntity.x, lv.bossEntity.y, w) : null;
@@ -3712,7 +3791,8 @@ const Game = {
       wd.gusting = gw > 0.08;
       wd.dir = (Math.floor(wd.t / period) % 2 === 0) ? 1 : -1;
       if (gw > 0 && p && !p.dead) {
-        const push = (p.onGround ? 240 : 820) * gw;
+        const push = (p.onGround ? 240 : 820) * gw * (this.bossMods.windMul || 1);
+        if (this.bossMods.gust > 0) p.vx = clamp(p.vx + wd.dir * 700 * this.bossMods.gust * d, -470, 470);
         p.vx = clamp(p.vx + wd.dir * push * d, -470, 470);
         if (!p.onGround) p.vy -= 40 * gw * d;
       }
@@ -4084,7 +4164,7 @@ const Game = {
     // boss plate — name and health, big enough to read on a phone
     if (this.boss && this.boss.awake && !this.boss.dead) {
       const b = this.boss;
-      const pw = Math.min(VW - 28, 220), px = (VW - pw) / 2, py = 56, ph = 38;
+      const pw = Math.min(VW - 44, 200), px = (VW - pw) / 2, py = 74, ph = 38;
       g.fillStyle = '#0d1b30';
       g.fillRect(px, py, pw, ph);
       g.strokeStyle = '#cfe9ff'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
@@ -4126,7 +4206,7 @@ const Game = {
     // world 5: the light only reaches as far as the penguin
     if ((lv.mech === 'dark' || lv.mech === 'mix') && p) {
       const px = p.cx - Camera.x, py = p.cy - Camera.y;
-      const R = 168;
+      const R = 168 * (this.bossMods.darkR || 1);
       const grd = g.createRadialGradient(px, py, R * 0.30, px, py, R);
       grd.addColorStop(0, 'rgba(3,7,14,0)');
       grd.addColorStop(0.60, 'rgba(3,7,14,0.52)');
