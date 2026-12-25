@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-25T18:49">
+<meta name="penguin-build" content="2026-12-25T18:58">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -82,12 +82,12 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image
 #stickBase.live{border-color:rgba(200,242,255,.85);
   background:radial-gradient(circle at 50% 46%,rgba(160,225,255,.26),rgba(12,32,58,.4) 66%,rgba(6,16,30,.14));
   box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 0 34px rgba(150,225,255,.3),0 0 0 10px rgba(150,220,255,.09)}
-.chev{position:absolute;width:0;height:0;border:7px solid transparent;opacity:.55}
+.chev{position:absolute;z-index:3;width:0;height:0;border:7px solid transparent;opacity:.55}
 .chev.l{left:9px;top:50%;margin-top:-7px;border-right-color:#d6efff}
 .chev.r{right:9px;top:50%;margin-top:-7px;border-left-color:#d6efff}
 .chev.u{top:9px;left:50%;margin-left:-7px;border-bottom-color:#d6efff}
 .chev.d{bottom:9px;left:50%;margin-left:-7px;border-top-color:#d6efff}
-#stickKnob{position:absolute;left:50%;top:50%;width:64px;height:64px;border-radius:50%;
+#stickKnob{position:absolute;z-index:1;left:50%;top:50%;width:64px;height:64px;border-radius:50%;
   transform:translate(-50%,-50%);
   background:radial-gradient(circle at 38% 30%,#f4fcff,#82d2f6 44%,#3387b6 78%,#1d5b80);
   border:1.5px solid rgba(238,251,255,.6);
@@ -745,7 +745,7 @@ window.addEventListener('blur', () => Input.reset());
 const Stick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 };
 function initTouch() {
   const zone = $('stickZone'), base = $('stickBase'), knob = $('stickKnob');
-  const R = 48;
+  const R = 40;   // keep the knob inside the base ring at full deflection
   let bcx = 0, bcy = 0;
   const measure = () => {
     const r = base.getBoundingClientRect();
@@ -2957,9 +2957,13 @@ function solidTile(lv, x, y) {
 /* one tile of underground rock: two pack rock frames, block seams and
    stones buried in it, so the ground under the crust is never a flat slab */
 function deepRock(g, wx, wy, x, y, tint, stones) {
-  // quiet dark depth: one flat colour; stones only in the row just under the crust
-  g.fillStyle = '#0b1725';
+  // rock body: a tone that stays darker than the sky but is clearly stone, with tile
+  // seams so the ground under the crust reads as solid depth instead of empty space
+  g.fillStyle = '#122436';
   g.fillRect(wx, wy, TILE, TILE);
+  g.fillStyle = 'rgba(5,12,22,0.5)';
+  g.fillRect(wx, wy + TILE - 2, TILE, 2);
+  if ((x + y) % 2 === 0) g.fillRect(wx + TILE - 2, wy, 2, TILE);
   if (!stones) return;
   const r = (x * 31 + y * 17) % 9;
   if (r === 2) drawFrame(g, 'stonesmall', wx + 3, wy + 5, 11, 11, false, { h: tint.h, s: 0.10, l: 0.40 });
@@ -3021,7 +3025,7 @@ function drawTerrain(g, lv, camX, camY, t) {
           continue;
         }
         if (up) {
-          deepRock(g, wx, wy, x, y, tint);
+          deepRock(g, wx, wy, x, y, tint, !solidTile(lv, x, y - 3));
           if (!solidTile(lv, x, y - 2)) {
             // the row right under the crust catches the light
             g.fillStyle = 'rgba(150,190,225,0.10)';
@@ -3046,11 +3050,11 @@ function drawTerrain(g, lv, camX, camY, t) {
     for (let x = x0; x <= x1; x++) deepRock(g, x * TILE, y * TILE, x, y, tint);
   }
   // depth fade: rock darkens as it goes down, so the bottom of the frame has weight
-  const gTop = firstSolidY === Infinity ? VH : Math.max(VH * 0.35, firstSolidY * TILE - camY);
+  const gTop = firstSolidY === Infinity ? VH : Math.max(VH * 0.55, firstSolidY * TILE - camY);
   if (gTop < VH) {
     const grad = g.createLinearGradient(0, gTop, 0, VH);
     grad.addColorStop(0, 'rgba(6,14,24,0)');
-    grad.addColorStop(1, 'rgba(4,9,16,0.72)');
+    grad.addColorStop(1, 'rgba(4,9,16,0.34)');
     g.fillStyle = grad;
     g.fillRect(0, gTop, VW, VH - gTop);
   }
@@ -3191,6 +3195,12 @@ function drawPenguin(g, x, y, w, h, facing, state, t, opts) {
   const dx = x + (w - dw) / 2;
   const dy = y + (h - dh);
   const tint = SKIN_TINT[opts.skin] || null;
+  if (opts.flipY) {
+    // upside down: gravity is flipped, so the penguin's feet point at the ceiling
+    g.save(); g.translate(dx, dy + dh); g.scale(1, -1);
+    drawFrame(g, name, 0, 0, dw, dh, (facing || 1) < 0, tint);
+    g.restore(); return;
+  }
   drawFrame(g, name, dx, dy, dw, dh, (facing || 1) < 0, tint);
 }
 
@@ -4151,7 +4161,7 @@ const Game = {
         drawPenguin(g, p.x - (dw - p.w) / 2, p.y - (dh - p.h), dw, dh, p.facing, p.dead ? 'dead' : p.state, this.t, {
           skin: SAVE.equippedSkin, squash: p.squash,
           vx: p.vx, vy: p.vy, sq: p.sq, blinkHold: p.blinkHold,
-          hurtT: p.hurtT, deadT: p.deadT, animT: p.animT
+          hurtT: p.hurtT, deadT: p.deadT, animT: p.animT, flipY: p.grav < 0
         });
       }
     }
@@ -4443,7 +4453,7 @@ const UI = {
       $('resStats').innerHTML = `
         <div class="tiny muted center" style="margin:-4px 0 10px">${ar ? 'البطريق: المملكة المتجمدة' : 'Penguin: The Frozen Kingdom'}</div>
         <div class="statrow"><span>${ar ? 'المراحل' : 'Levels'}</span><b>100</b></div>
-        <div class="statrow"><span>${ar ? 'الزعماء' : 'Bosses'}</span><b>${SAVE.stats.bosses || 10}</b></div>
+        <div class="statrow"><span>${ar ? 'الزعماء' : 'Bosses'}</span><b>${WORLDS.length}</b></div>
         <div class="statrow"><span>${ar ? 'إجمالي العملات' : 'Total coins'}</span><b class="coins">${SAVE.stats.coinsTotal || 0}</b></div>
         <div class="statrow"><span>${ar ? 'وقت اللعب' : 'Play time'}</span><b>${Math.floor(tot / 60)}:${String(tot % 60).padStart(2, '0')}</b></div>
         <div class="statrow"><span>${ar ? 'المرات اللي متت' : 'Deaths'}</span><b>${SAVE.stats.deaths || 0}</b></div>`;
