@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-24T12:04">
+<meta name="penguin-build" content="2026-12-25T13:01">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1290,11 +1290,8 @@ function generateBossArena(w) {
       { x: (cols - 10) * TILE, y: (11 - 1.4) * TILE }
     ],
     gems: [], enemies: [], movers: [], decor: [], crates: [], oneWays: [],
-    hazards: [
-      { type: 'saw', x: 22 * TILE, y: floorPx - 30, w: 22, h: 22, axis: 'h', range: TILE * 5, speed: 0.9, phase: 0.4 },
-      { type: 'hammer', x: 40 * TILE, y: 4 * TILE, w: 28, h: 28, range: TILE * 5.5, speed: 1.15, phase: 1.2 },
-      { type: 'saw', x: 24 * TILE, y: (floorY - 3) * TILE, w: 30, h: 30, axis: 'h', range: TILE * 4, speed: 1.1, phase: 0 }
-    ],
+    // the boss is the challenge: no wandering saws or hammers in the arena
+    hazards: [],
     waterPools: [], braziers, crystals,
     world: W, width: cols * TILE, height: rows * TILE,
     theme: W, seed: hashSeed(w, LEVELS_PER_WORLD), mech: WORLD_MECH[w],
@@ -1311,10 +1308,7 @@ function generateBossArena(w) {
   // world 6: a ceiling to walk on when the arena's gravity flips, and pads that flip it
   if (w === 6) {
     for (let cx = 0; cx < cols; cx++) for (let cy = 0; cy < 3; cy++) set(cx, cy, T.GROUND);
-    for (let i = 0; i < 3; i++) {
-      const px2 = 12 + i * 14;
-      level.hazards.push({ type: 'gravpad', x: px2 * TILE + 8, y: (floorY - 1) * TILE, w: TILE - 16, h: 10 });
-    }
+    // no floor pads here: the boss is the one who flips gravity, and it always swings back
   }
   extendBedrock(level, 12);
   return level;
@@ -2515,7 +2509,7 @@ class Boss {
     this.w = 78; this.h = 88;
     this.x = x; this.y = y - this.h;
     this.vx = 0; this.vy = 0;
-    this.maxHp = 7 + world * 2;
+    this.maxHp = 5 + world;
     this.hp = this.maxHp;
     this.state = 'idle'; this.stateT = 0; this.animT = 0;
     this.hurtT = 0; this.dead = false; this.deadT = 0;
@@ -2791,7 +2785,7 @@ Boss.prototype.mechTick = function (dt, level, player) {
       break;
 
     case 'water': {
-      const rise = ph - 1;                       // phase 2 floods a row, phase 3 floods two
+      const rise = ph >= 3 ? 1 : 0;              // the arena wades one row deep in the last phase
       if (rise > 0 && rise !== this.flooded) {
         for (let cx = 3; cx < level.cols - 3; cx++) {
           for (let cy = 15 - rise; cy < 15; cy++) {
@@ -2810,10 +2804,11 @@ Boss.prototype.mechTick = function (dt, level, player) {
       break;
 
     case 'gravity':
-      if (this.mechT > 5.5) {
+      if (this.mechT > 5.5 && ph >= 2) {
         this.mechT = 0;
         if ((p.gravCD || 0) <= 0) {
           p.grav = -(p.grav || 1); p.gravCD = 0.7; p.vy = 0; p.onGround = false;
+          p.gravAutoT = 4;                        // it always swings back, so the fight never stalls
           G.spawnParticles(p.cx, p.cy, 14, '#b197fc', 2.4); G.shake(2, 0.2);
           tell('الجاذبية اتقلبت');
         }
@@ -2834,8 +2829,8 @@ Boss.prototype.mechTick = function (dt, level, player) {
 
     case 'magnet': {
       const dx = this.cx - p.cx, dy = this.cy - p.cy, dist = Math.hypot(dx, dy) || 1;
-      if (dist < 320) {
-        const f = (1 - dist / 320) * 900 * this.magSign;
+      if (dist < 260 && !p.onGround) {          // it grabs you in the air, not on your feet
+        const f = (1 - dist / 260) * 520 * this.magSign;
         p.vx = clamp(p.vx + (dx / dist) * f * dt, -430, 430);
         if (!p.onGround) p.vy = clamp(p.vy + (dy / dist) * f * 0.5 * dt, -430, 430);
       }
@@ -2859,7 +2854,7 @@ Boss.prototype.mechTick = function (dt, level, player) {
         if (this.mechT > 5.5) {
           this.mechT = 0;
           if ((p.gravCD || 0) <= 0) {
-            p.grav = -(p.grav || 1); p.gravCD = 0.7; p.vy = 0; p.onGround = false;
+            p.grav = -(p.grav || 1); p.gravCD = 0.7; p.vy = 0; p.onGround = false; p.gravAutoT = 3.5;
             G.shake(2, 0.2);
           }
         }
@@ -3739,11 +3734,17 @@ const Game = {
       for (const pad of this.pads) {
         if (p.gravCD > 0) break;
         if (overlaps(p.x, p.y, p.w, p.h, pad.x, pad.y - 6, pad.w, pad.h + 12)) {
-          p.grav = -(p.grav || 1); p.gravCD = 0.8; p.vy = 0; p.onGround = false;
+          p.grav = -(p.grav || 1); p.gravCD = 0.8; p.vy = 0; p.onGround = false; p.gravAutoT = 0;
           this.shake(2, 0.12); this.spawnParticles(p.cx, p.cy, 12, '#b197fc', 2.2);
           Sound.dash();
         }
       }
+    }
+
+    // a boss that flips gravity always swings it back, so a fight can never stall on the ceiling
+    if (p && !p.dead && p.gravAutoT > 0) {
+      p.gravAutoT -= d;
+      if (p.gravAutoT <= 0) { p.gravAutoT = 0; p.grav = 1; p.vy = 0; p.onGround = false; this.spawnParticles(p.cx, p.cy, 10, '#b197fc', 2); }
     }
 
     // world 7: the floor gives way under a penguin that stands still
@@ -3873,7 +3874,7 @@ const Game = {
       this.boss.update(d, lv, p);
       const b = this.boss;
       if (!b.dead && overlaps(p.x, p.y, p.w, p.h, b.x, b.y, b.w, b.h)) {
-        const stomping = p.vy > 60 && (p.y + p.h - p.vy * d) <= b.y + 24;
+        const stomping = p.vy > 40 && (p.y + p.h - p.vy * d) <= b.y + 44;
         if (stomping || p.dashT > 0) { b.hit(p.dashT > 0 ? p.damage + 1 : 1, p.cx); if (stomping) p.vy = -460; }
         else p.hurt(1, b.cx);
       }
