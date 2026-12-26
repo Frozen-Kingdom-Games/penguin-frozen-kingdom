@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T19:55">
+<meta name="penguin-build" content="2026-12-26T20:01">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3000,59 +3000,76 @@ function skyAurora(g, t, VW, VH, strong) {
 
 function skyCave(g, t, camX, VW, VH) {
   const base = Math.round(VH * 0.17);
-  // the ceiling edge wobbles column by column: a straight line across the screen reads as a band
   for (let x = 0; x < VW; x += 6) {
     const wob = Math.sin(x * 0.08 + 1.7) * 7 + Math.sin(x * 0.21) * 4;
     g.fillStyle = '#130c24';
     g.fillRect(x, 0, 6, base + wob);
   }
+  // the cave closes in at the sides so the player sits inside rock, not in open sky
+  const wall = Math.round(VW * 0.12);
+  for (let d = 0; d < wall; d += 4) {
+    const a = 0.30 + 0.55 * (1 - d / wall);
+    g.fillStyle = 'rgba(19,12,36,' + a.toFixed(2) + ')';
+    g.fillRect(d, 0, 4, VH);
+    g.fillRect(VW - d - 4, 0, 4, VH);
+  }
   const P = 34 * 26;
   for (let i = 0; i < 26; i++) {
     const x = skyWrap(i * 34 + 10 - camX * 0.14, P);
-    const len = 14 + ((i * 37) % 6) * 9;
+    const len = 26 + ((i * 37) % 6) * 14;
     for (let d = 0; d < len; d += 4) {
-      const w2 = Math.max(4, 18 - d * 0.28);
+      const w2 = Math.max(4, 20 - d * 0.24);
       g.fillStyle = d > len * 0.6 ? '#221639' : '#1b1130';
-      g.fillRect(Math.round(x + (18 - w2) / 2), base + d, Math.round(w2), 4);
+      g.fillRect(Math.round(x + (20 - w2) / 2), base + d, Math.round(w2), 4);
     }
   }
+  // crystal clusters hang from the ceiling on a thick stem so nothing floats
   const CP = 840;
-  for (let i = 0; i < 3; i++) {
-    const x = skyWrap(i * 280 + 110 - camX * 0.20, CP);
-    const len = 22 + (i % 2) * 12;
+  for (let i = 0; i < 4; i++) {
+    const x = skyWrap(i * 210 + 110 - camX * 0.20, CP);
+    const len = 30 + (i % 2) * 16;
     const cx = Math.round(x), cy = base + len;
     g.fillStyle = '#2a1c4e';
-    g.fillRect(cx + 8, base, 2, len);
-    g.fillStyle = 'rgba(126,222,255,0.85)';
-    g.fillRect(cx + 5, cy, 8, 4);
-    g.fillRect(cx + 2, cy + 4, 14, 8);
-    g.fillRect(cx + 5, cy + 12, 8, 6);
-    g.fillRect(cx + 7, cy + 18, 4, 5);
+    g.fillRect(cx + 6, base, 5, len + 2);
+    g.fillRect(cx + 4, base + len - 4, 9, 6);
+    g.fillStyle = 'rgba(126,222,255,0.88)';
+    g.fillRect(cx + 3, cy, 11, 5);
+    g.fillRect(cx, cy + 5, 17, 10);
+    g.fillRect(cx + 3, cy + 15, 11, 7);
+    g.fillRect(cx + 6, cy + 22, 5, 5);
     g.fillStyle = 'rgba(206,246,255,0.95)';
-    g.fillRect(cx + 6, cy + 5, 3, 7);
+    g.fillRect(cx + 5, cy + 6, 4, 9);
+    // the cluster throws light into the cave, so the middle of the frame is not dead space
+    const gr = g.createRadialGradient(cx + 8, cy + 12, 2, cx + 8, cy + 12, 62);
+    gr.addColorStop(0, 'rgba(126,222,255,0.16)');
+    gr.addColorStop(1, 'rgba(126,222,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(cx - 56, cy - 44, 124, 124);
   }
 }
 
 function skyVolcano(g, t, camX, VW, VH) {
-  const cols = [[0.20, 0.9], [0.52, 1.15], [0.84, 0.75]];
+  const cols = [[0.10, 0.85], [0.30, 1.05], [0.50, 1.25], [0.70, 0.95], [0.90, 1.10]];
   for (let c = 0; c < cols.length; c++) {
     const baseX = cols[c][0] * VW - ((camX * 0.07) % VW);
-    for (let p = 0; p < 8; p++) {
-      const k = ((p / 8) + t * 0.05 * cols[c][1]) % 1;
-      const y = VH * 0.58 - k * VH * 0.52;
-      const sz = 12 + k * 30;
-      const a = 0.26 * (1 - k * 0.8) * cols[c][1];
-      const px = baseX + Math.sin(k * 7 + c * 2) * 18;
-      g.fillStyle = 'rgba(52,38,34,' + a.toFixed(3) + ')';
-      for (let q = 0; q < 3; q++) {
-        const bx = px + (q - 1) * sz * 0.72 + Math.sin(q * 2.1 + k * 5) * 5;
-        const by = y + (q % 2) * sz * 0.42;
-        g.fillRect(Math.round(bx - sz / 2), Math.round(by), Math.round(sz * 0.95), Math.round(sz * 0.62));
+    for (let p = 0; p < 10; p++) {
+      const k = ((p / 10) + t * 0.05 * cols[c][1]) % 1;
+      const y = VH * 0.56 - k * VH * 0.52;
+      const sz = 18 + k * 44;
+      const a = 0.40 * (1 - k * 0.72) * cols[c][1];
+      const px = baseX + Math.sin(k * 7 + c * 2) * 22;
+      for (let q = 0; q < 4; q++) {
+        const bx = px + (q - 1.5) * sz * 0.66 + Math.sin(q * 2.1 + k * 5) * 6;
+        const by = y + (q % 2) * sz * 0.44;
+        g.fillStyle = 'rgba(46,34,32,' + a.toFixed(3) + ')';
+        g.fillRect(Math.round(bx - sz / 2), Math.round(by), Math.round(sz * 1.05), Math.round(sz * 0.66));
+        g.fillStyle = 'rgba(84,62,54,' + (a * 0.55).toFixed(3) + ')';
+        g.fillRect(Math.round(bx - sz * 0.34), Math.round(by - 3), Math.round(sz * 0.7), 4);
       }
     }
   }
-  for (let i = 0; i < 26; i++) {
-    const k = ((i / 26) + t * 0.12) % 1;
+  for (let i = 0; i < 30; i++) {
+    const k = ((i / 30) + t * 0.12) % 1;
     const x = (i * 61) % VW;
     const y = VH * 0.66 - k * VH * 0.50;
     const a = 0.9 * (1 - k);
@@ -3063,23 +3080,29 @@ function skyVolcano(g, t, camX, VW, VH) {
 }
 
 function skyCastle(g, t, camX, VW, VH) {
-  const decks = [[0.22, 0.13, 0.20, 46], [0.40, 0.15, 0.34, 38], [0.54, 0.10, 0.50, 28]];
+  const decks = [[0.20, 0.13, 0.18, 44], [0.36, 0.12, 0.30, 52], [0.50, 0.10, 0.44, 40]];
+  const tones = ['rgba(150,180,222,', 'rgba(184,208,240,', 'rgba(214,232,255,'];
   for (let b = 0; b < decks.length; b++) {
     const y = VH * decks[b][0], a = decks[b][1], sp = decks[b][2], hgt = decks[b][3];
-    const off = (camX * sp + t * 5 * (b + 1)) % 150;
-    for (let i = -1; i < VW / 150 + 2; i++) {
-      const x = Math.round(i * 150 - off);
-      g.fillStyle = 'rgba(208,228,255,' + a.toFixed(3) + ')';
-      // a cloud, not a bar: overlapping lumps of different widths and heights
-      const lumps = [[0, 0.0, 1.0, 1.0], [0.16, -0.45, 0.66, 0.9], [0.38, -0.72, 0.44, 0.8], [0.58, -0.3, 0.6, 0.95], [0.74, 0.08, 0.5, 0.85]];
-      for (let l = 0; l < lumps.length; l++) {
-        const u = lumps[l][0], vo = lumps[l][1], wf = lumps[l][2], hf = lumps[l][3];
-        g.fillRect(Math.round(x + 150 * u), Math.round(y + hgt * vo), Math.round(150 * wf * 0.62), Math.round(hgt * hf));
+    const off = (camX * sp + t * 4 * (b + 1)) % 176;
+    for (let i2 = -1; i2 < VW / 176 + 2; i2++) {
+      const x = Math.round(i2 * 176 - off);
+      // each puff is four stacked rows of shrinking width: a rounded silhouette, no bars
+      const rows = [[0.30, 0.34, 2], [0.52, 0.30, 1], [0.72, 0.26, 1], [1.00, 0.22, 0]];
+      for (let r = 0; r < rows.length; r++) {
+        const wf = rows[r][0], ha = rows[r][1], tone = rows[r][2];
+        const w = Math.round(150 * wf);
+        const cx = x + Math.round((176 - w) / 2) + Math.round(Math.sin(i2 * 3.1 + b) * 8);
+        g.fillStyle = tones[tone] + (a * ha * 3.4).toFixed(3) + ')';
+        g.fillRect(cx, Math.round(y + hgt * r * 0.30), w, Math.round(hgt * 0.34));
       }
+      // a second, offset lump makes the top uneven
+      g.fillStyle = tones[2] + (a * 0.8).toFixed(3) + ')';
+      g.fillRect(x + 44 + Math.round(Math.sin(i2 * 1.7) * 10), Math.round(y - hgt * 0.10), 52, Math.round(hgt * 0.26));
     }
   }
-  g.fillStyle = 'rgba(186,212,244,0.10)';
-  g.fillRect(0, Math.round(VH * 0.60), VW, Math.round(VH * 0.14));
+  g.fillStyle = 'rgba(196,220,250,0.09)';
+  g.fillRect(0, Math.round(VH * 0.56), VW, Math.round(VH * 0.18));
 }
 
 function skyClouds(g, t, camX, VW, VH, hue) {
@@ -3107,9 +3130,16 @@ function skyPalace(g, t, camX, VW, VH) {
   // darkness pass, so the top of the screen is architecture, never an empty black band.
   const baseY = Math.round(VH * 0.46);
   const wallTop = Math.round(VH * 0.20);
+  // the palace sits back in the distance: shrunk toward its own base, a silhouette the
+  // player reads as far away, not a wall of windows pressed against the camera
+  g.save();
+  const SC = 0.70;
+  g.translate(VW * 0.5, baseY);
+  g.scale(SC, SC);
+  g.translate(-VW * 0.5, -baseY);
   const off = (camX * 0.08) % 92;
   // wall between the columns
-  g.fillStyle = 'rgba(20,38,74,0.97)';
+  g.fillStyle = 'rgba(15,28,58,0.97)';
   g.fillRect(0, wallTop, VW, baseY - wallTop);
   // cornice along the top of the hall wall
   g.fillStyle = 'rgba(150,190,240,0.85)';
@@ -3162,6 +3192,7 @@ function skyPalace(g, t, camX, VW, VH) {
   g.fillStyle = 'rgba(226,244,255,0.35)';
   g.fillRect(dcx - 26, dy + 10, 16, 4);
   g.fillRect(dcx + 10, dy + 10, 16, 4);
+  g.restore();
 }
 
 function drawSkyFurniture(g, wid, t, camX, camY, gTop, VW, VH) {
