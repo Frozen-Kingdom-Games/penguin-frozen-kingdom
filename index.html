@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T19:12">
+<meta name="penguin-build" content="2026-12-26T19:16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3308,12 +3308,17 @@ function drawTerrain(g, lv, camX, camY, t) {
         drawFrame(g, !L ? 'l_l' : !R ? 'l_r' : 'l_m', wx, wy, TILE, TILE, false, tint);
       } else if (v === T.ICE) {
         if (!solidTile(lv, x, y - 1)) {
-          drawFrame(g, 'iceblock', wx, wy, TILE, TILE, false, { h: 200, s: 0.10, l: 1.18 });
-          g.fillStyle = '#f4faff'; g.fillRect(wx, wy, TILE, 9);
-          g.fillStyle = '#d7e8f5'; g.fillRect(wx, wy + 9, TILE, 3);
-          g.fillStyle = DEEP_ROCK; g.fillRect(wx, wy + 12, TILE, TILE - 12);
+          // an ice ledge: the same thick ground with a glassy cap, so it never reads as a
+          // black hole sitting inside the surface
+          deepRock(g, wx, wy, x, y, tint, false, matOf(wid));
+          g.fillStyle = '#cdeaff'; g.fillRect(wx, wy, TILE, 11);
+          g.fillStyle = '#9fd0e8'; g.fillRect(wx, wy + 11, TILE, 7);
+          g.fillStyle = '#ffffff'; g.fillRect(wx, wy, TILE, 2);
+          g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(wx + 5, wy + 5, 11, 1);
+          g.fillStyle = 'rgba(60,110,150,0.35)'; g.fillRect(wx + 21, wy + 6, 1, 10);
         } else {
-          g.fillStyle = DEEP_ROCK; g.fillRect(wx, wy, TILE, TILE);
+          // an ice tile buried in the ground is still the world's ground, not a black hole
+          deepRock(g, wx, wy, x, y, tint, false, matOf(wid));
         }
       } else if (v === T.CRATE) {
         drawFrame(g, 'drift', wx, wy, TILE, TILE, false, null);
@@ -3341,10 +3346,9 @@ function drawTerrain(g, lv, camX, camY, t) {
           continue;
         }
         if (up) {
-          const dep = surf[x] < 0 ? 99 : y - surf[x];
-          const mat = (dep >= 1 && dep <= 3) ? matOf(wid) : null;
-          deepRock(g, wx, wy, x, y, tint, !solidTile(lv, x, y - 3), mat);
-          if (mat && dep === 3) { g.fillStyle = 'rgba(8,16,28,0.34)'; g.fillRect(wx, wy, TILE, TILE); }
+          // the world's material keeps going all the way down: a light crust over near-black
+          // rock reads as a hole in the ground, not as depth
+          deepRock(g, wx, wy, x, y, tint, !solidTile(lv, x, y - 3), matOf(wid));
           if (!solidTile(lv, x, y - 2)) {
             // the row right under the crust catches the light
             g.fillStyle = 'rgba(150,190,225,0.10)';
@@ -3364,7 +3368,7 @@ function drawTerrain(g, lv, camX, camY, t) {
   const yb = Math.max(lv.rows, Math.floor(camY / TILE));
   const yEnd = Math.ceil((camY + VH) / TILE);
   for (let y = yb; y <= yEnd; y++) {
-    for (let x = x0; x <= x1; x++) deepRock(g, x * TILE, y * TILE, x, y, tint);
+    for (let x = x0; x <= x1; x++) deepRock(g, x * TILE, y * TILE, x, y, tint, false, matOf(wid));
   }
   // depth fade: rock darkens as it goes down, so the bottom of the frame has weight
   const gTop = firstSolidY === Infinity ? VH : Math.max(VH * 0.55, firstSolidY * TILE - camY);
