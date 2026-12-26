@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T11:46">
+<meta name="penguin-build" content="2026-12-26T11:51">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,7 +50,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image
 .heart canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .heart.lost canvas{filter:grayscale(1) brightness(.5);opacity:.9}
 .heart.pop{transform:scale(1.2)}
-.counters{display:flex;align-items:center;gap:10px;padding:6px 10px;max-width:100%}
+.counters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 10px;max-width:100%}
 .counter{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:900;color:#eaf4ff;
   font-variant-numeric:tabular-nums}
 .counter.bump{transform:scale(1.12)}
@@ -275,9 +275,10 @@ hr{border:none;border-top:1px solid var(--line);margin:14px 0}
 .heart{background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAiklEQVR4nO2WsQ2AIBREP8TKwgWYwoUcjoWYwgUsLIXaM+FCKL7FXUfyAy93FyDUWs1T0fV0AZjZwgae++qWJK5bmJl3d0AAnw5ghuexdzdIuUzNuzsgAHoPMLHMmdwdEIAABBDYn3D0bUClXF5r/Qd+B0A7gGKdYJmj3B0QwHAHUNgJljnK3QEBNGLtM44E0s5yAAAAAElFTkSuQmCC')}
 .heart.lost{background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAASUlEQVR4nO3WIRIAIAhE0YUxGbz/OQ1E8QbOkAh+OuwbClhmqrO8NR0AAAAAAEga1YYT+3k8fC6rzGvfAAAAAIyfEAAAAAC+B1zgqQo7ooqKCwAAAABJRU5ErkJggg==');opacity:1}
 .energy{background:#07101f!important;border:2px solid #6fa9d4!important;height:10px!important;overflow:hidden;
-  width:196px!important;align-self:flex-end!important;box-shadow:0 0 0 2px #061019}
+  width:100%!important;flex:1 0 100%!important;align-self:stretch!important;box-shadow:none!important;margin-top:2px}
 #energyFill{background:#63e6be!important;border-radius:0!important;box-shadow:none!important}
-.icon-btn{background:#0d1b30!important;border:3px solid #cfe9ff!important;width:44px!important;height:44px!important}
+.icon-btn{background:#0d1b30!important;border:3px solid #cfe9ff!important;width:44px!important;height:44px!important;
+  box-shadow:0 0 0 3px #07101f!important}
 #stickBase{width:150px!important;height:150px!important;border-radius:0!important;
   border:3px solid #cfe9ff!important;background:#0d1b30!important;box-shadow:0 0 0 3px #07101f!important}
 #stickBase.live{border-color:#ffd166!important;background:#122542!important}
@@ -3993,7 +3994,7 @@ const Game = {
     // numbers pop when they change instead of swapping silently
     const bump = (el, val) => {
       if (!el) return;
-      const txt = num(val);
+      const txt = hudNum(val);
       if (el.textContent === txt) return;
       el.textContent = txt;
       const holder = el.parentElement;
@@ -4028,7 +4029,7 @@ const Game = {
       const ar = SAVE.settings.lang === 'ar';
       // the world-level number stays left-to-right even inside an Arabic line
       const key = this.level.w + '-' + this.level.l;
-      const html = '<span dir="ltr">' + num(key) + '</span>';
+      const html = '<span dir="ltr">' + hudNum(key) + '</span>';
       if (lp._html !== html) { lp._html = html; lp.innerHTML = html; }
     }
   },
@@ -4275,14 +4276,19 @@ function heartEl() {
 /* the HUD icons are the game's own pixel art, not vector shapes */
 function paintHudIcons() {
   if (!ATLAS.ready) return;
+  // one fixed icon canvas for every counter: each atlas frame is fitted into it, so a
+  // wide or tall sprite can never come out cropped or blank
+  const IS = 32;
   document.querySelectorAll('canvas.ico[data-frame]').forEach(c => {
-    const f = frameRect(c.dataset.frame);
-    if (!f) return;
-    c.width = f[2]; c.height = f[3];
+    c.width = IS; c.height = IS;
     const g2 = c.getContext('2d');
     g2.imageSmoothingEnabled = false;
-    g2.clearRect(0, 0, c.width, c.height);
-    g2.drawImage(ATLAS.img, f[0], f[1], f[2], f[3], 0, 0, c.width, c.height);
+    g2.clearRect(0, 0, IS, IS);
+    const f = frameRect(c.dataset.frame);
+    if (!f) return;
+    const k = Math.min(IS / f[2], IS / f[3]);
+    const dw = Math.max(1, Math.round(f[2] * k)), dh = Math.max(1, Math.round(f[3] * k));
+    g2.drawImage(ATLAS.img, f[0], f[1], f[2], f[3], Math.round((IS - dw) / 2), Math.round((IS - dh) / 2), dw, dh);
   });
 }
 
@@ -4716,6 +4722,8 @@ window.addEventListener('load', () => {
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 function toArDigits(str) { return String(str).replace(/[0-9]/g, d => AR_DIGITS[+d]); }
 function num(v) { return SAVE.settings.lang === 'ar' ? toArDigits(v) : String(v); }
+// HUD numbers stay Latin: Arabic-Indic zero is a dot, which reads as noise at HUD size
+function hudNum(v) { return String(v); }
 function localizeDigits() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -4723,7 +4731,7 @@ function localizeDigits() {
     for (let n = node.firstChild; n; n = n.nextSibling) {
       if (n.nodeType === 3) {
         if (SAVE.settings.lang === 'ar' && /[0-9]/.test(n.nodeValue)) n.nodeValue = toArDigits(n.nodeValue);
-      } else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'CANVAS') walk(n);
+      } else if (n.nodeType === 1 && n.tagName !== 'SCRIPT' && n.tagName !== 'CANVAS' && n.id !== 'hud') walk(n);
     }
   };
   walk(root);
