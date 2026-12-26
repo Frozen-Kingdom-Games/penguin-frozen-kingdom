@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T19:22">
+<meta name="penguin-build" content="2026-12-26T19:25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2966,20 +2966,23 @@ const Backdrop = {
     // high camera (world 6's ceiling) still sees depth instead of a flat wall of sky
     // the cloud band is the biggest shape on screen, so each world gets its own scale and
     // weight for it: a cave barely shows it, the storm world skips it, an open peak sits in it
-    // aurora: two soft ribbons of light, stepped in 2px blocks so they stay pixel art.
-    // A stretched mountain sprite read as a render glitch across the sky, so it is gone.
+    // aurora: a vertical curtain of light with a bright hem, green and turquoise.
+    // Two thin horizontal strips read as image banding, so they are gone.
     const wid = (lv.theme && lv.theme.id) || lv.world || 1;
-    const aur = wid === 6 ? 0 : (wid === 4 ? 0.26 : (wid === 2 ? 0.10 : 0.18));
+    const aur = wid === 6 ? 0 : (wid === 4 ? 0.9 : (wid === 2 ? 0.45 : 0.8));
     if (aur > 0) {
-      for (let r = 0; r < 2; r++) {
-        const y0 = VH * (0.19 + r * 0.12);
-        for (let x = 0; x < VW; x += 8) {
-          const wob = Math.round(Math.sin(x * 0.013 + t * 0.35 + r * 2.1) * 7 / 2) * 2;
-          g.fillStyle = 'rgba(176,238,214,' + aur.toFixed(2) + ')';
-          g.fillRect(x, y0 + wob, 8, 6);
-          g.fillStyle = 'rgba(150,214,236,' + (aur * 0.45).toFixed(2) + ')';
-          g.fillRect(x, y0 + wob + 6, 8, 5);
-        }
+      for (let x = 0; x < VW; x += 4) {
+        const w1 = Math.sin(x * 0.019 + t * 0.35), w2 = Math.sin(x * 0.052 - t * 0.22);
+        const top = VH * 0.08 + w1 * 16 + w2 * 7;
+        const hgt = VH * (0.20 + 0.10 * aur) + w2 * 20;
+        g.fillStyle = 'rgba(74,214,160,' + (0.10 * aur).toFixed(3) + ')';
+        g.fillRect(x, top, 4, hgt);
+        g.fillStyle = 'rgba(96,236,180,' + (0.16 * aur).toFixed(3) + ')';
+        g.fillRect(x, top + hgt * 0.55, 4, hgt * 0.45);
+        g.fillStyle = 'rgba(150,250,214,' + (0.30 * aur).toFixed(3) + ')';
+        g.fillRect(x, top + hgt - 5, 4, 5);
+        g.fillStyle = 'rgba(120,180,255,' + (0.10 * aur).toFixed(3) + ')';
+        g.fillRect(x, top + hgt, 4, 9);
       }
     }
   }
@@ -3140,9 +3143,12 @@ function drawWorldRidge(g, lv, camX, camY, gTop, tint) {
 /* a flat conifer silhouette, three tiers and a trunk */
 /* a pine for the play layer: conical tiers with snow on the branch edges and a trunk that
    hides inside the skirt, so it never reads as a mushroom */
-function drawPineProp(g, cx, base, h, tint, snowy) {
-  const green = hsl2css((tint.h + 128) % 360, 0.26, 0.24);
-  const dark = hsl2css((tint.h + 128) % 360, 0.30, 0.17);
+function drawPineProp(g, cx, base, h, tint, snowy, wid) {
+  // cool green, never purple: a pine in a snow scene reads as a tree, not a silhouette
+  const warm = wid === 8 || wid === 7;
+  const hue = warm ? 96 : 158;
+  const green = hsl2css(hue, warm ? 0.30 : 0.26, warm ? 0.30 : 0.38);
+  const dark = hsl2css(hue, warm ? 0.34 : 0.30, warm ? 0.22 : 0.30);
   g.fillStyle = dark;
   g.fillRect(cx - h * 0.045, base - h * 0.12, h * 0.09, h * 0.12);
   for (let i = 0; i < 3; i++) {
@@ -3213,7 +3219,10 @@ function groundSkin(g, wx, wy, x, y, w, tint) {
     g.fillStyle = k.top; g.fillRect(wx, wy, TILE, 8);
     g.fillStyle = k.mid; g.fillRect(wx, wy + 8, TILE, 6);
     g.fillStyle = k.low; g.fillRect(wx, wy + 14, TILE, 5);
-    g.fillStyle = k.rim; g.fillRect(wx, wy, TILE, 2);
+    // the surface line: 3px of bright rim with a dark seam under it, so the player reads
+    // the edge of the ground at a glance
+    g.fillStyle = k.rim; g.fillRect(wx, wy, TILE, 3);
+    g.fillStyle = 'rgba(10,22,36,0.28)'; g.fillRect(wx, wy + 3, TILE, 1);
     g.fillStyle = 'rgba(6,14,26,0.5)'; g.fillRect(wx, wy + 19, TILE, 2);
     if (k.edge === 'lumps') {
       if (r % 3 === 0) { g.fillStyle = k.rim; g.fillRect(wx + 5, wy - 3, 8, 3); }
@@ -3269,6 +3278,8 @@ function groundSkin(g, wx, wy, x, y, w, tint) {
     if (r === 6) { g.fillStyle = 'rgba(255,143,94,0.5)'; g.fillRect(wx + 4, wy + 5, 3, 2); }
   } else {
     // frozen shore: the original snow crust
+    g.fillStyle = '#ffffff'; g.fillRect(wx, wy, TILE, 3);
+    g.fillStyle = 'rgba(10,22,36,0.28)'; g.fillRect(wx, wy + 3, TILE, 1);
     g.fillStyle = '#f4faff'; g.fillRect(wx, wy, TILE, 14);
     g.fillStyle = '#d7e8f5'; g.fillRect(wx, wy + 14, TILE, 5);
     g.fillStyle = 'rgba(6,14,26,0.5)'; g.fillRect(wx, wy + 19, TILE, 2);
@@ -3453,7 +3464,7 @@ function drawDecor(g, d, lv, t) {
   const name = list[(d.v || 0) % list.length];
   if (name === 'tree1' || name === 'tree2') {
     const th = (name === 'tree2' ? 96 : 120) * (d.s || 1);
-    drawPineProp(g, d.x, d.y, th, worldTint(lv), id !== 8 && id !== 7);
+    drawPineProp(g, d.x, d.y, th, worldTint(lv), id !== 8 && id !== 7, id);
     return;
   }
   const f = frameRect(name);
