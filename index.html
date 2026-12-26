@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T11:28">
+<meta name="penguin-build" content="2026-12-26T11:46">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1306,8 +1306,9 @@ function generateBossArena(w) {
       ox: 40 * TILE, oy: (floorY - 6) * TILE, range: TILE * 5, speed: 1.05, horiz: true, phase: 2.1 });
   }
   level.bossEntity = { type: 'boss', x: 38 * TILE, y: floorPx - 4 * TILE, world: w };
-  // world 6: a ceiling to walk on when the arena's gravity flips, and pads that flip it
-  if (w === 6) {
+  // world 6 and the finale's mixed arena: a ceiling to walk on when gravity flips,
+  // otherwise a flip sends the player off the top of the arena
+  if (w === 6 || w === 10) {
     for (let cx = 0; cx < cols; cx++) for (let cy = 0; cy < 3; cy++) set(cx, cy, T.GROUND);
     // no floor pads here: the boss is the one who flips gravity, and it always swings back
   }
@@ -1930,7 +1931,7 @@ class Player {
   hurt(dmg, fromX) {
     if (this.invuln > 0 || this.dead || Game.godMode) return false;
     this.hp -= dmg;
-    this.invuln = 1.1; this.hurtT = 0.3;
+    this.invuln = 1.35; this.hurtT = 0.3;
     this.vx = (this.cx < fromX ? -1 : 1) * 240;
     this.vy = -260;
     this.sq = 0.55; this.sqV = 0; this.turnT = 0;
@@ -2512,11 +2513,13 @@ class Boss {
     this.w = 78; this.h = 88;
     this.x = x; this.y = y - this.h;
     this.vx = 0; this.vy = 0;
-    this.maxHp = 5 + world;
+    this.maxHp = world >= 10 ? 12 : 5 + world;
     this.hp = this.maxHp;
     this.state = 'idle'; this.stateT = 0; this.animT = 0;
     this.hurtT = 0; this.dead = false; this.deadT = 0;
     this.phase = 1; this.atkCD = 1.4; this.onGround = false;
+    // late worlds give the boss a slower attack rhythm: more room to read and dodge
+    this.atkPace = world >= 7 ? 1.4 : 1;
     this.defeated = false;
     this.summonCD = 7;
     this.stunT = 0;
@@ -2682,8 +2685,8 @@ class Boss {
         Game.shake(2.5, 0.2);
         Sound.tone({ freq: 180, type: 'sawtooth', dur: 0.35, vol: 0.16, slide: 120 });
         this.atkCD = 1.1; this.stateT = 0;
-      } else if (dist < 150 || pickAtk < 0.4) { this.state = 'windup'; this.chargeDir = dx > 0 ? 1 : -1; this.stateT = 0; this.atkCD = 1.9 - this.phase * 0.3; }
-      else if (pickAtk < 0.75) { this.state = 'crouch'; this.jumpDir = sign(dx); this.stateT = 0; this.atkCD = 2.2 - this.phase * 0.3; }
+      } else if (dist < 150 || pickAtk < 0.4) { this.state = 'windup'; this.chargeDir = dx > 0 ? 1 : -1; this.stateT = 0; this.atkCD = (1.9 - this.phase * 0.3) * this.atkPace; }
+      else if (pickAtk < 0.75) { this.state = 'crouch'; this.jumpDir = sign(dx); this.stateT = 0; this.atkCD = (2.2 - this.phase * 0.3) * this.atkPace; }
       else {
         // spread shot
         const base = Math.atan2(player.cy - this.cy, dx);
@@ -2692,7 +2695,7 @@ class Boss {
           Game.projectiles.push(new IceShard(this.cx, this.cy - 10, Math.cos(a) * 260, Math.sin(a) * 260));
         }
         Sound.tone({ freq: 300, type: 'sawtooth', dur: 0.2, vol: 0.14, slide: -140 });
-        this.atkCD = 2.4 - this.phase * 0.35; this.stateT = 0;
+        this.atkCD = (2.4 - this.phase * 0.35) * this.atkPace; this.stateT = 0;
       }
     } else {
       // approach slowly
@@ -2855,10 +2858,13 @@ Boss.prototype.mechTick = function (dt, level, player) {
       else if (ph === 2) { G.bossMods.darkR = 0.82; }
       else {
         G.bossMods.windMul = 1.25; G.bossMods.darkR = 0.8;
-        if (this.mechT > 5.5) {
+        // the flip is the mix's whole point, but it lands less often and comes with a
+        // short grace window, so a flip can never drop you straight onto a hazard
+        if (this.mechT > 9) {
           this.mechT = 0;
           if ((p.gravCD || 0) <= 0) {
             p.grav = -(p.grav || 1); p.gravCD = 0.7; p.vy = 0; p.onGround = false; p.gravAutoT = 3.5;
+            p.invuln = Math.max(p.invuln || 0, 0.9);
             G.shake(2, 0.2);
           }
         }
@@ -3680,7 +3686,7 @@ const Game = {
   },
   onBossDefeated(b) {
     SAVE.coins += 150; this.coins += 150; SAVE.stats.coinsTotal += 150;
-    this.float('+150', b.cx, b.cy, '#ffd166');
+    this.float('+150', b.cx, b.cy - 96, '#ffd166');
     this.banner((SAVE.settings.lang === 'ar' ? 'الزعيم سقط!' : 'BOSS DOWN!'), '');
     this.updateHUD(); requestSave();
     UI.checkAchievements();
@@ -4180,15 +4186,14 @@ const Game = {
     // boss plate — name and health, big enough to read on a phone
     if (this.boss && this.boss.awake && !this.boss.dead) {
       const b = this.boss;
-      const pw = Math.min(VW - 44, 200), px = (VW - pw) / 2, py = 74, ph = 38;
+      // the plate is only the health bar: the boss name is already shown big by the
+      // level banner, so printing it here too just says it twice
+      const pw = Math.min(VW - 44, 200), px = (VW - pw) / 2, py = 66, ph = 24;
       g.fillStyle = '#0d1b30';
       g.fillRect(px, py, pw, ph);
       g.strokeStyle = '#cfe9ff'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, pw - 2, ph - 2);
-      g.font = '700 11px "Cairo",system-ui,sans-serif';
       g.textAlign = 'center';
-      g.fillStyle = '#dff1ff';
-      g.fillText(SAVE.settings.lang === 'ar' ? b.nameAr : b.name, VW / 2, py + 15);
-      const bx = px + 10, bw = pw - 20, by = py + 22, bh = 12;
+      const bx = px + 10, bw = pw - 20, by = py + 6, bh = 12;
       g.fillStyle = '#07101f';
       g.fillRect(bx, by, bw, bh);
       g.strokeStyle = '#cfe9ff'; g.lineWidth = 2; g.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
