@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T20:35">
+<meta name="penguin-build" content="2026-12-26T20:44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3048,80 +3048,125 @@ function skyCave(g, t, camX, VW, VH) {
   }
 }
 
-function skyVolcano(g, t, camX, VW, VH) {
-  const cols = [[0.10, 0.85], [0.30, 1.05], [0.50, 1.25], [0.70, 0.95], [0.90, 1.10]];
-  for (let c = 0; c < cols.length; c++) {
-    const baseX = cols[c][0] * VW - ((camX * 0.07) % VW);
-    for (let p = 0; p < 10; p++) {
-      const k = ((p / 10) + t * 0.05 * cols[c][1]) % 1;
-      const y = VH * 0.56 - k * VH * 0.52;
-      const sz = 18 + k * 44;
-      const a = 0.40 * (1 - k * 0.72) * cols[c][1];
-      const px = baseX + Math.sin(k * 7 + c * 2) * 22;
-      for (let q = 0; q < 4; q++) {
-        const bx = px + (q - 1.5) * sz * 0.66 + Math.sin(q * 2.1 + k * 5) * 6;
-        const by = y + (q % 2) * sz * 0.44;
-        g.fillStyle = 'rgba(46,34,32,' + a.toFixed(3) + ')';
-        g.fillRect(Math.round(bx - sz / 2), Math.round(by), Math.round(sz * 1.05), Math.round(sz * 0.66));
-        g.fillStyle = 'rgba(84,62,54,' + (a * 0.55).toFixed(3) + ')';
-        g.fillRect(Math.round(bx - sz * 0.34), Math.round(by - 3), Math.round(sz * 0.7), 4);
-      }
-    }
+function ellipseMass(g, list, col) {
+  g.fillStyle = col;
+  g.beginPath();
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    if (e[2] < 1 || e[3] < 1) continue;
+    g.moveTo(e[0] + e[2], e[1]);
+    g.ellipse(e[0], e[1], e[2], e[3], 0, 0, 6.2832);
   }
-  for (let i = 0; i < 30; i++) {
-    const k = ((i / 30) + t * 0.12) % 1;
-    const x = (i * 61) % VW;
-    const y = VH * 0.66 - k * VH * 0.50;
+  g.fill();
+}
+function smokeBillow(g, cx, baseY, w, h, seed, t) {
+  const body = [];
+  for (let k = 0; k < 4; k++) {
+    const u = k / 3;
+    body.push([cx + u * 7, baseY - u * h * 0.42, w * (0.11 + u * 0.09), h * (0.09 + u * 0.05)]);
+  }
+  const lobes = [[-0.34, 0.03, 0.25], [-0.11, -0.05, 0.29], [0.15, 0.02, 0.26], [0.37, -0.03, 0.21], [0.03, 0.11, 0.33],
+                 [-0.24, -0.12, 0.21], [0.22, -0.14, 0.19]];
+  for (let i = 0; i < lobes.length; i++) {
+    const L = lobes[i];
+    body.push([Math.round(cx + L[0] * w + Math.sin(seed + i * 2.7) * 7),
+               Math.round(baseY - h * 0.50 + L[1] * h),
+               Math.round(w * L[2]),
+               Math.round(h * (0.15 + 0.05 * Math.abs(Math.sin(seed + i * 1.9))))]);
+  }
+  ellipseMass(g, body.map(e => [e[0], e[1] + 7, e[2], e[3]]), 'rgb(142,137,135)');
+  ellipseMass(g, body, 'rgb(201,197,195)');
+  ellipseMass(g, body.map(e => [e[0] - 3, e[1] - 9, Math.round(e[2] * 0.68), Math.round(e[3] * 0.60)]), 'rgb(237,235,233)');
+}
+function skyVolcano(g, t, camX, VW, VH) {
+  // one ash billow rising from the cracks in the middle of the frame, plus a smaller one
+  // to the left: a single dominant mass reads as smoke, a row of equal ones reads as decor
+  const drift = (camX * 0.05) % VW;
+  smokeBillow(g, VW * 0.50 - drift, VH * 0.615, VW * 0.64, VH * 0.39, 3.1, t);
+  smokeBillow(g, VW * 0.24 - drift * 0.8, VH * 0.585, VW * 0.34, VH * 0.26, 8.4, t);
+  for (let i = 0; i < 34; i++) {
+    const k = ((i / 34) + t * 0.11) % 1;
+    const x = ((i * 67) % VW);
+    const y = VH * 0.74 - k * VH * 0.58;
     const a = 0.9 * (1 - k);
-    const sz = k > 0.5 ? 2 : 3;
-    g.fillStyle = 'rgba(255,' + (170 + (i % 3) * 30) + ',96,' + a.toFixed(2) + ')';
+    const sz = k > 0.55 ? 2 : 3;
+    g.fillStyle = 'rgba(255,' + (168 + (i % 3) * 30) + ',92,' + a.toFixed(2) + ')';
     g.fillRect(Math.round(x + Math.sin(k * 8 + i) * 9), Math.round(y), sz, sz);
   }
 }
 
+
+// one union path of circles = a single lumpy mass with no internal seams (overlapping
+// translucent circles stack into bubble rings instead of reading as one shape)
+// irregular lumpy blob: circles read as balls, so smoke puffs are built from a jittered
+// closed polygon instead - one shape with a ragged edge that still fills as one mass
+function blobPath(g, cx, cy, r, seed, wob) {
+  const n = 11;
+  g.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * 6.2832;
+    const h = Math.abs(Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1;
+    const rr = r * (1 - wob + h * wob * 2);
+    const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * 0.86;
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+  g.fill();
+}
+function blobMass(g, list, col) {
+  g.fillStyle = col;
+  for (let i = 0; i < list.length; i++) blobPath(g, list[i][0], list[i][1], list[i][2], list[i][3], 0.22);
+}
+function puffMass(g, puffs, col) {
+  g.fillStyle = col;
+  g.beginPath();
+  for (let i = 0; i < puffs.length; i++) {
+    const p = puffs[i];
+    if (p[2] < 1) continue;
+    g.moveTo(p[0] + p[2], p[1]);
+    g.arc(p[0], p[1], p[2], 0, 6.2832);
+  }
+  g.fill();
+}
+function puffShade(g, puffs, col, shrink, lift) {
+  const q = [];
+  for (let i = 0; i < puffs.length; i++) q.push([puffs[i][0], puffs[i][1] - lift, puffs[i][2] * shrink]);
+  puffMass(g, q, col);
+}
+function cloudPuffs(cx, baseY, w, h, seed) {
+  const out = [];
+  const n = 5 + (seed % 2);
+  out.push([cx, baseY - h * 0.30, w * 0.34]);
+  out.push([cx - w * 0.22, baseY - h * 0.26, w * 0.24]);
+  out.push([cx + w * 0.22, baseY - h * 0.26, w * 0.24]);
+  for (let k = 0; k < n; k++) {
+    const u = (k + 0.5) / n;
+    const lx = cx - w * 0.40 + u * w * 0.80;
+    const lr = h * (0.42 + 0.34 * Math.abs(Math.sin(k * 2.7 + seed)));
+    out.push([lx, baseY - h * 0.34 - lr * 0.55, lr]);
+  }
+  out.push([cx - w * 0.42, baseY - h * 0.10, h * 0.30]);
+  out.push([cx + w * 0.42, baseY - h * 0.10, h * 0.30]);
+  return out;
+}
 function skyCastle(g, t, camX, VW, VH) {
-  const decks = [[0.20, 0.13, 0.18, 44], [0.36, 0.12, 0.30, 52], [0.50, 0.10, 0.44, 40]];
-  const tones = ['rgba(150,180,222,', 'rgba(184,208,240,', 'rgba(214,232,255,'];
-  for (let b = 0; b < decks.length; b++) {
-    const y = VH * decks[b][0], a = decks[b][1], sp = decks[b][2], hgt = decks[b][3];
-    const off = (camX * sp + t * 4 * (b + 1)) % 176;
-    for (let i2 = -1; i2 < VW / 176 + 2; i2++) {
-      const x = Math.round(i2 * 176 - off);
-      // each puff is four stacked rows of shrinking width: a rounded silhouette, no bars
-      const rows = [[0.30, 0.34, 2], [0.52, 0.30, 1], [0.72, 0.26, 1], [1.00, 0.22, 0]];
-      for (let r = 0; r < rows.length; r++) {
-        const wf = rows[r][0], ha = rows[r][1], tone = rows[r][2];
-        const w = Math.round(150 * wf);
-        const cx = x + Math.round((176 - w) / 2) + Math.round(Math.sin(i2 * 3.1 + b) * 8);
-        g.fillStyle = tones[tone] + (a * ha * 3.4).toFixed(3) + ')';
-        g.fillRect(cx, Math.round(y + hgt * r * 0.30), w, Math.round(hgt * 0.34));
-      }
-      // a second, offset lump makes the top uneven
-      g.fillStyle = tones[2] + (a * 0.8).toFixed(3) + ')';
-      g.fillRect(x + 44 + Math.round(Math.sin(i2 * 1.7) * 10), Math.round(y - hgt * 0.10), 52, Math.round(hgt * 0.26));
+  // separate compact clouds: flat bottom, lumpy lit top, staggered so they never stack
+  const decks = [[0.150, 252, 112, 'rgb(150,180,220)', 'rgb(214,232,252)', 0.13],
+                 [0.262, 286, 128, 'rgb(140,172,214)', 'rgb(204,226,250)', 0.24],
+                 [0.372, 262, 138, 'rgb(130,164,208)', 'rgb(194,220,248)', 0.38]];
+  for (let d = 0; d < decks.length; d++) {
+    const dk = decks[d], baseY = Math.round(VH * dk[0]), ch = VH * 0.040;
+    const gap = dk[1], wd = dk[2];
+    const off = (camX * dk[5] + t * 3 * (d + 1)) % gap;
+    for (let i2 = -1; i2 < VW / gap + 2; i2++) {
+      const seed = Math.abs(Math.round(i2 * 7 + d * 13));
+      const cx = Math.round(i2 * gap - off + gap * 0.5 + (d % 2) * gap * 0.5 + ((seed % 5) - 2) * 8);
+      const cy = baseY + ((seed % 3) - 1) * 7;
+      const puffs = cloudPuffs(cx, cy, wd * (0.88 + 0.08 * (seed % 4)), ch * (0.9 + 0.1 * (seed % 3)), seed);
+      puffMass(g, puffs, dk[4]);
+      puffShade(g, puffs, dk[5], 0.72, ch * 0.34);
     }
   }
-  // mid band: distant floating islands, each carrying a spire, so the middle of the frame
-  // is a place, not empty air
-  for (let i = -1; i < 4; i++) {
-    const x = Math.round(((i * 150 - camX * 0.30) % (VW + 200) + VW + 200) % (VW + 200) - 100);
-    const y = Math.round(VH * (0.44 + (i % 2) * 0.05));
-    g.fillStyle = 'rgba(26,44,76,0.92)';
-    g.fillRect(x, y, 84, 10);
-    g.beginPath(); g.moveTo(x + 4, y + 10); g.lineTo(x + 80, y + 10); g.lineTo(x + 42, y + 34); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(126,166,214,0.55)';
-    g.fillRect(x, y, 84, 2);
-    g.fillStyle = 'rgba(56,88,134,0.95)';
-    g.fillRect(x + 30, y - 36, 22, 36);
-    g.fillRect(x + 24, y - 45, 34, 10);
-    g.fillStyle = 'rgba(150,190,236,0.6)';
-    g.fillRect(x + 24, y - 45, 34, 2);
-    g.fillStyle = 'rgba(255,208,120,0.95)';
-    g.fillRect(x + 36, y - 26, 6, 9);
-    g.fillRect(x + 47, y - 26, 6, 9);
-  }
-  g.fillStyle = 'rgba(196,220,250,0.09)';
-  g.fillRect(0, Math.round(VH * 0.56), VW, Math.round(VH * 0.18));
 }
 
 function skyClouds(g, t, camX, VW, VH, hue) {
@@ -3239,7 +3284,7 @@ function drawSkyFurniture(g, wid, t, camX, camY, gTop, VW, VH) {
 
 /* ---------- per-world skyline ---------- */
 // one silhouette family per world: no two worlds share a skyline
-const RIDGE_STYLE = { 1: 'peaks', 2: 'forest', 3: 'spires', 4: 'crystals', 5: 'dunes', 6: 'blocks', 7: 'ruin', 8: 'alps', 9: 'towers', 10: 'shards' };
+const RIDGE_STYLE = { 1: 'peaks', 2: 'forest', 3: 'spires', 4: 'crystals', 5: 'dunes', 6: 'blocks', 7: 'ruin', 8: 'alps', 9: 'towers', 10: 'shards', 8: 'volcano' };
 
 function hsl2css(h, s, l) { return 'hsl(' + Math.round(h) + ',' + Math.round(s * 100) + '%,' + Math.round(l * 100) + '%)'; }
 
@@ -3249,6 +3294,14 @@ function ridgeProfile(style, wx, base) {
   const u = ((wx % P) + P) % P;
   const k = u / P * Math.PI * 2;
   if (style === 'peaks') return base * (0.42 + 0.58 * Math.abs(Math.sin(k) * 0.72 + Math.sin(2 * k) * 0.28));
+  // a volcano: steep cone, a crater notch at the summit, broken rock along the flanks
+  if (style === 'volcano') {
+    const c2 = Math.abs(((u / P) * 2) - 1);
+    const cone = base * (0.98 - 0.86 * c2);
+    const crater = Math.pow(Math.max(0, 1 - c2 * 9), 1.6) * base * 0.26;
+    const rough = base * 0.07 * Math.sin(u * 0.83) * Math.sin(u * 0.21 + 1.3);
+    return Math.max(base * 0.10, cone - crater + rough);
+  }
   if (style === 'dunes') return base * (0.40 + 0.34 * (0.5 + 0.5 * Math.sin(2 * k)) + 0.08 * Math.sin(3 * k));
   if (style === 'spires') return base * (0.30 + 0.85 * Math.pow(Math.max(0, Math.sin(3 * k)), 5));
   if (style === 'crystals') return base * (0.34 + 0.80 * Math.pow(Math.max(0, Math.sin(2 * k)), 8)) + base * 0.18 * Math.pow(Math.max(0, Math.sin(5 * k)), 10);
@@ -3278,7 +3331,7 @@ function ridgeProfile(style, wx, base) {
 function drawWorldRidge(g, lv, camX, camY, gTop, tint) {
   const w = (lv.theme && lv.theme.id) || lv.world || 1;
   const style = RIDGE_STYLE[w] || 'peaks';
-  const base = VH * ({ peaks: 0.30, crystals: 0.34, spires: 0.32, blocks: 0.26, dunes: 0.20, forest: 0.18 }[style] || 0.26);
+  const base = VH * ({ peaks: 0.30, crystals: 0.34, spires: 0.32, blocks: 0.26, dunes: 0.20, forest: 0.18, volcano: 0.40 }[style] || 0.26);
   const col = hsl2css(tint.h, Math.min(0.45, (tint.s || 1) * 0.40), 0.155);
   const col2 = hsl2css(tint.h, Math.min(0.40, (tint.s || 1) * 0.34), 0.215);
   const par = camX * 0.06;
