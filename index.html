@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T12:11">
+<meta name="penguin-build" content="2026-12-26T12:14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2940,6 +2940,10 @@ const Backdrop = {
 
     if (!ATLAS.ready) return;
 
+    // per-world skyline: every world gets its own silhouette so two worlds never share a
+    // horizon. Flat 2px columns, one colour per world, behind the mountains.
+    drawWorldRidge(g, lv, camX, camY, (lv.groundTop != null ? lv.groundTop : VH * 0.7), tint);
+
     // far mountains
     const far = bgLayer('bg_far', { h: tint.h, s: 0.35, l: 0.82 });
     const fs = 5.6;
@@ -2962,12 +2966,15 @@ const Backdrop = {
 
     // high cloud band: a third layer that is anchored to the camera, not the ground, so a
     // high camera (world 6's ceiling) still sees depth instead of a flat wall of sky
+    // the cloud band is the biggest shape on screen, so each world gets its own scale and
+    // weight for it: a cave barely shows it, the storm world skips it, an open peak sits in it
+    const wid = (lv.theme && lv.theme.id) || lv.world || 1;
     const hi = bgLayer('bg_far', { h: tint.h, s: 0.15, l: 1.28 });
-    const hs = 7.2, hw = hi.width * hs, hh = hi.height * hs;
+    const hs = 5.4 + (wid % 4) * 1.7, hw = hi.width * hs, hh = hi.height * hs;
+    g.globalAlpha = wid === 6 ? 0 : (wid === 2 ? 0.10 : (wid === 4 ? 0.34 : 0.20 + (wid % 3) * 0.04));
     const rowStep = hh * 0.62;
     const yOff = -(((camY * 0.05) % rowStep) + rowStep) % rowStep;
     const xOff = -((camX * 0.07) % hw);
-    g.globalAlpha = 0.26;
     for (let row = -1; row <= Math.ceil(VH / rowStep) + 1; row++) {
       const yy = Math.round(yOff + row * rowStep);
       for (let i = -1; i <= Math.ceil(VW / hw) + 1; i++) {
@@ -2977,6 +2984,116 @@ const Backdrop = {
     g.globalAlpha = 1;
   }
 };
+
+
+/* ---------- per-world skyline ---------- */
+const RIDGE_STYLE = { 1: 'peaks', 2: 'dunes', 3: 'blocks', 4: 'spires', 5: 'forest', 6: 'crystals', 7: 'spires', 8: 'blocks', 9: 'dunes', 10: 'crystals' };
+
+function hsl2css(h, s, l) { return 'hsl(' + Math.round(h) + ',' + Math.round(s * 100) + '%,' + Math.round(l * 100) + '%)'; }
+
+/* periodic profiles (period P) so the band tiles with no seam anywhere */
+function ridgeProfile(style, wx, base) {
+  const P = 520;
+  const u = ((wx % P) + P) % P;
+  const k = u / P * Math.PI * 2;
+  if (style === 'peaks') return base * (0.42 + 0.58 * Math.abs(Math.sin(k) * 0.72 + Math.sin(2 * k) * 0.28));
+  if (style === 'dunes') return base * (0.40 + 0.34 * (0.5 + 0.5 * Math.sin(2 * k)) + 0.08 * Math.sin(3 * k));
+  if (style === 'spires') return base * (0.30 + 0.85 * Math.pow(Math.max(0, Math.sin(3 * k)), 5));
+  if (style === 'crystals') return base * (0.34 + 0.80 * Math.pow(Math.max(0, Math.sin(2 * k)), 8)) + base * 0.18 * Math.pow(Math.max(0, Math.sin(5 * k)), 10);
+  if (style === 'forest') {
+    const t = (u % 44) / 44;
+    return base * (0.34 + 0.42 * (1 - Math.abs(t - 0.5) * 2) + 0.10 * Math.sin(k * 2));
+  }
+  // blocks: flat tops, city-like steps
+  const step = Math.floor(u / 56);
+  const heights = [0.34, 0.62, 0.44, 0.78, 0.50, 0.70, 0.38, 0.58, 0.46];
+  return base * heights[step % heights.length];
+}
+
+function drawWorldRidge(g, lv, camX, camY, gTop, tint) {
+  const w = (lv.theme && lv.theme.id) || lv.world || 1;
+  const style = RIDGE_STYLE[w] || 'peaks';
+  const base = VH * ({ peaks: 0.30, crystals: 0.34, spires: 0.32, blocks: 0.26, dunes: 0.20, forest: 0.18 }[style] || 0.26);
+  const col = hsl2css(tint.h, Math.min(0.45, (tint.s || 1) * 0.40), 0.155);
+  const col2 = hsl2css(tint.h, Math.min(0.40, (tint.s || 1) * 0.34), 0.215);
+  const par = camX * 0.06;
+  const yBase = Math.round(gTop + 4 - camY);
+  const prev = { style: '', base: 0, col: '' };
+  const draw = (offset, color) => {
+    g.fillStyle = color;
+    for (let x = 0; x < VW; x += 2) {
+      const h = Math.round(ridgeProfile(style, par + offset + x, base));
+      if (h > 0) g.fillRect(x, yBase - h, 2, h + 2);
+    }
+  };
+  draw(0, col);
+  draw(26, col2);   // a second, lighter ridge a few pixels along gives the band depth
+  void prev;
+
+  // the element that makes this world itself, not a recolour of another
+  const par2 = camX * 0.16;
+  if (w === 2) {
+    // ice cave: pillars hanging from the ceiling and rising from the floor
+    g.fillStyle = hsl2css(tint.h, 0.30, 0.24);
+    for (let i = -1; i < 9; i++) {
+      const x = Math.round(((i * 96 - par2) % (VW + 120) + VW + 120) % (VW + 120) - 60);
+      const topH = 40 + ((i * 37) % 60), botH = 30 + ((i * 53) % 50);
+      g.fillRect(x, 0, 16, Math.round(topH - camY * 0.05));
+      g.fillRect(x + 4, Math.round(topH - camY * 0.05), 8, 10);
+      g.fillRect(x, Math.round(yBase - botH), 14, Math.round(botH));
+      g.fillRect(x + 3, Math.round(yBase - botH - 8), 8, 9);
+    }
+  } else if (w === 3) {
+    // snow forest: a close wall of conifers
+    const col3 = hsl2css(tint.h, 0.26, 0.20);
+    for (let i = -1; i < 12; i++) {
+      const x = Math.round(((i * 62 - par2 * 1.6) % (VW + 100) + VW + 100) % (VW + 100) - 50);
+      pineSilhouette(g, x, yBase + 6, 70 + ((i * 29) % 46), col3);
+    }
+  } else if (w === 5) {
+    // frozen lake: flat reflective bands under the horizon
+    for (let i = 0; i < 5; i++) {
+      g.fillStyle = hsl2css(tint.h, 0.35, 0.30 + i * 0.045);
+      g.fillRect(0, yBase + 2 + i * 9, VW, 4);
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.fillRect(0, yBase + 2 + i * 9, VW, 1);
+    }
+  } else if (w === 6) {
+    // storm: slanted snow driven sideways, and a heavy sky band
+    g.fillStyle = 'rgba(6,14,26,0.42)';
+    g.fillRect(0, 0, VW, Math.round(VH * 0.42));
+    g.fillStyle = 'rgba(226,244,255,0.35)';
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 97 + Math.round(camX * 0.4)) % (VW + 40) - 20;
+      const y = (i * 61) % Math.round(VH * 0.9);
+      g.fillRect(x, y, 6, 1);
+      g.fillRect(x + 2, y + 1, 4, 1);
+    }
+  } else if (w >= 7) {
+    // castle: towers with lit windows on the horizon
+    g.fillStyle = hsl2css(tint.h, 0.28, 0.16);
+    for (let i = -1; i < 6; i++) {
+      const x = Math.round(((i * 118 - par2 * 0.5) % (VW + 160) + VW + 160) % (VW + 160) - 70);
+      const h = 60 + ((i * 41) % 40), tw = 26;
+      g.fillRect(x, yBase - h, tw, h + 6);
+      g.fillRect(x - 3, yBase - h - 6, tw + 6, 7);          // battlement
+      g.fillStyle = 'rgba(255,196,90,0.85)';
+      g.fillRect(x + 8, yBase - h + 14, 4, 6);
+      g.fillRect(x + 8, yBase - h + 32, 4, 6);
+      g.fillStyle = hsl2css(tint.h, 0.28, 0.16);
+    }
+  }
+}
+
+/* a flat conifer silhouette, three tiers and a trunk */
+function pineSilhouette(g, x, base, h, col) {
+  g.fillStyle = col;
+  for (let i = 0; i < 3; i++) {
+    const ty = base - h * (0.30 + i * 0.24), w = h * (0.30 - i * 0.06);
+    g.beginPath(); g.moveTo(x, ty - h * 0.34); g.lineTo(x - w, ty); g.lineTo(x + w, ty); g.closePath(); g.fill();
+  }
+  g.fillRect(x - 2, base - h * 0.18, 4, h * 0.18);
+}
 
 /* ---------- terrain ---------- */
 function solidTile(lv, x, y) {
