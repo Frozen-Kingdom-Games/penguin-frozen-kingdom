@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T19:38">
+<meta name="penguin-build" content="2026-12-26T19:53">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2962,41 +2962,216 @@ const Backdrop = {
       g.drawImage(near, Math.round(nShift + i * nw), Math.round(nTop), nw, nh);
     }
 
-    // high cloud band: a third layer that is anchored to the camera, not the ground, so a
-    // high camera (world 6's ceiling) still sees depth instead of a flat wall of sky
-    // the cloud band is the biggest shape on screen, so each world gets its own scale and
-    // weight for it: a cave barely shows it, the storm world skips it, an open peak sits in it
-    // aurora: a vertical curtain of light with a bright hem, green and turquoise.
-    // Two thin horizontal strips read as image banding, so they are gone.
+    // sky furniture: every world owns a different SHAPE in the sky, not a recoloured copy of
+    // the same wave. The aurora belongs to the two ice worlds; a cave gets a ceiling, the
+    // volcano gets smoke and sparks, the sky castle gets cloud decks, the rest get cloud.
     const wid = (lv.theme && lv.theme.id) || lv.world || 1;
-    // the aurora belongs to the ice worlds only: a green wave over a volcano or a cave
-    // read as the same sky in every world. Warm and stone worlds get their own tinted haze.
-    // alpha, hue, and shape frequency per world: an ice aurora is wide and slow, a cave's
-    // glow is broad and dim, a volcano's is tight and fast, so no two skies share a shape.
-    const AUR = { 1: [1.0, 152, 0.019], 2: [0.5, 176, 0.024], 3: [1.0, 146, 0.015],
-                  4: [0.42, 278, 0.008], 5: [0.55, 190, 0.022], 7: [0.30, 40, 0.011],
-                  8: [0.45, 20, 0.034], 9: [0.6, 205, 0.026], 10: [1.0, 158, 0.017] };
-    const aur = AUR[wid] ? AUR[wid][0] : 0;
-    const ahu = AUR[wid] ? AUR[wid][1] : 152;
-    const afr = AUR[wid] ? AUR[wid][2] : 0.019;
-    if (aur > 0) {
-      for (let x = 0; x < VW; x += 4) {
-        const w1 = Math.sin(x * afr + t * 0.35), w2 = Math.sin(x * afr * 2.7 - t * 0.22);
-        const top = VH * 0.08 + w1 * 16 + w2 * 7;
-        const hgt = VH * (0.20 + 0.10 * aur) + w2 * 20;
-        g.fillStyle = 'hsla(' + ahu + ',72%,56%,' + (0.10 * aur).toFixed(3) + ')';
-        g.fillRect(x, top, 4, hgt);
-        g.fillStyle = 'hsla(' + (ahu + 8) + ',78%,62%,' + (0.16 * aur).toFixed(3) + ')';
-        g.fillRect(x, top + hgt * 0.55, 4, hgt * 0.45);
-        g.fillStyle = 'hsla(' + (ahu + 16) + ',88%,74%,' + (0.30 * aur).toFixed(3) + ')';
-        g.fillRect(x, top + hgt - 5, 4, 5);
-        g.fillStyle = 'hsla(' + (ahu + 50) + ',80%,66%,' + (0.10 * aur).toFixed(3) + ')';
-        g.fillRect(x, top + hgt, 4, 9);
-      }
-    }
+    drawSkyFurniture(g, wid, t, camX, camY, gTop, VW, VH);
   }
 };
 
+
+/* ---------- per-world sky furniture ---------- */
+// one shape family per world: aurora curtains in the ice worlds, a rock ceiling with hanging
+// crystals in the cave, ash smoke in the volcano, cloud decks in the sky castle.
+const SKY_KIND = { 1: 'aurora', 2: 'clouds', 3: 'clouds', 4: 'cave', 5: 'clouds', 6: 'storm', 7: 'clouds', 8: 'volcano', 9: 'castle', 10: 'aurora' };
+
+function skyWrap(v, period) { return ((v % period) + period) % period; }
+
+function skyAurora(g, t, VW, VH, strong) {
+  const hue = strong ? 148 : 162;
+  const amp = strong ? 1 : 0.95;
+  const gain = strong ? 1 : 1.9;
+  for (let x = 0; x < VW; x += 6) {
+    const w1 = Math.sin(x * 0.017 + t * 0.30), w2 = Math.sin(x * 0.045 - t * 0.19);
+    const top = VH * 0.05 + w1 * 13 * amp + w2 * 6 * amp;
+    const hgt = VH * 0.30 * amp + w2 * 15 * amp;
+    const stripe = 0.55 + 0.45 * Math.abs(Math.sin(x * 0.09 + t * 0.6));
+    g.fillStyle = 'hsla(' + hue + ',70%,52%,' + (0.07 * stripe * amp * gain).toFixed(3) + ')';
+    g.fillRect(x, top, 6, hgt);
+    g.fillStyle = 'hsla(' + (hue + 10) + ',78%,60%,' + (0.13 * stripe * amp * gain).toFixed(3) + ')';
+    g.fillRect(x, top + hgt * 0.45, 6, hgt * 0.55);
+    g.fillStyle = 'hsla(' + (hue + 24) + ',88%,76%,' + (0.30 * stripe * amp * gain).toFixed(3) + ')';
+    g.fillRect(x, top + hgt - 4, 6, 4);
+    g.fillStyle = 'hsla(' + (hue + 60) + ',85%,70%,' + (0.09 * stripe * amp * gain).toFixed(3) + ')';
+    g.fillRect(x, top + hgt, 6, 8);
+  }
+}
+
+function skyCave(g, t, camX, VW, VH) {
+  const base = Math.round(VH * 0.17);
+  // the ceiling edge wobbles column by column: a straight line across the screen reads as a band
+  for (let x = 0; x < VW; x += 6) {
+    const wob = Math.sin(x * 0.08 + 1.7) * 7 + Math.sin(x * 0.21) * 4;
+    g.fillStyle = '#130c24';
+    g.fillRect(x, 0, 6, base + wob);
+  }
+  const P = 34 * 26;
+  for (let i = 0; i < 26; i++) {
+    const x = skyWrap(i * 34 + 10 - camX * 0.14, P);
+    const len = 14 + ((i * 37) % 6) * 9;
+    for (let d = 0; d < len; d += 4) {
+      const w2 = Math.max(4, 18 - d * 0.28);
+      g.fillStyle = d > len * 0.6 ? '#221639' : '#1b1130';
+      g.fillRect(Math.round(x + (18 - w2) / 2), base + d, Math.round(w2), 4);
+    }
+  }
+  const CP = 840;
+  for (let i = 0; i < 3; i++) {
+    const x = skyWrap(i * 280 + 110 - camX * 0.20, CP);
+    const len = 22 + (i % 2) * 12;
+    const cx = Math.round(x), cy = base + len;
+    g.fillStyle = '#2a1c4e';
+    g.fillRect(cx + 8, base, 2, len);
+    g.fillStyle = 'rgba(126,222,255,0.85)';
+    g.fillRect(cx + 5, cy, 8, 4);
+    g.fillRect(cx + 2, cy + 4, 14, 8);
+    g.fillRect(cx + 5, cy + 12, 8, 6);
+    g.fillRect(cx + 7, cy + 18, 4, 5);
+    g.fillStyle = 'rgba(206,246,255,0.95)';
+    g.fillRect(cx + 6, cy + 5, 3, 7);
+  }
+}
+
+function skyVolcano(g, t, camX, VW, VH) {
+  const cols = [[0.20, 0.9], [0.52, 1.15], [0.84, 0.75]];
+  for (let c = 0; c < cols.length; c++) {
+    const baseX = cols[c][0] * VW - ((camX * 0.07) % VW);
+    for (let p = 0; p < 8; p++) {
+      const k = ((p / 8) + t * 0.05 * cols[c][1]) % 1;
+      const y = VH * 0.58 - k * VH * 0.52;
+      const sz = 12 + k * 30;
+      const a = 0.26 * (1 - k * 0.8) * cols[c][1];
+      const px = baseX + Math.sin(k * 7 + c * 2) * 18;
+      g.fillStyle = 'rgba(52,38,34,' + a.toFixed(3) + ')';
+      for (let q = 0; q < 3; q++) {
+        const bx = px + (q - 1) * sz * 0.72 + Math.sin(q * 2.1 + k * 5) * 5;
+        const by = y + (q % 2) * sz * 0.42;
+        g.fillRect(Math.round(bx - sz / 2), Math.round(by), Math.round(sz * 0.95), Math.round(sz * 0.62));
+      }
+    }
+  }
+  for (let i = 0; i < 26; i++) {
+    const k = ((i / 26) + t * 0.12) % 1;
+    const x = (i * 61) % VW;
+    const y = VH * 0.66 - k * VH * 0.50;
+    const a = 0.9 * (1 - k);
+    const sz = k > 0.5 ? 2 : 3;
+    g.fillStyle = 'rgba(255,' + (170 + (i % 3) * 30) + ',96,' + a.toFixed(2) + ')';
+    g.fillRect(Math.round(x + Math.sin(k * 8 + i) * 9), Math.round(y), sz, sz);
+  }
+}
+
+function skyCastle(g, t, camX, VW, VH) {
+  const decks = [[0.22, 0.13, 0.20, 46], [0.40, 0.15, 0.34, 38], [0.54, 0.10, 0.50, 28]];
+  for (let b = 0; b < decks.length; b++) {
+    const y = VH * decks[b][0], a = decks[b][1], sp = decks[b][2], hgt = decks[b][3];
+    const off = (camX * sp + t * 5 * (b + 1)) % 150;
+    for (let i = -1; i < VW / 150 + 2; i++) {
+      const x = Math.round(i * 150 - off);
+      g.fillStyle = 'rgba(208,228,255,' + a.toFixed(3) + ')';
+      // a cloud, not a bar: overlapping lumps of different widths and heights
+      const lumps = [[0, 0.0, 1.0, 1.0], [0.16, -0.45, 0.66, 0.9], [0.38, -0.72, 0.44, 0.8], [0.58, -0.3, 0.6, 0.95], [0.74, 0.08, 0.5, 0.85]];
+      for (let l = 0; l < lumps.length; l++) {
+        const u = lumps[l][0], vo = lumps[l][1], wf = lumps[l][2], hf = lumps[l][3];
+        g.fillRect(Math.round(x + 150 * u), Math.round(y + hgt * vo), Math.round(150 * wf * 0.62), Math.round(hgt * hf));
+      }
+    }
+  }
+  g.fillStyle = 'rgba(186,212,244,0.10)';
+  g.fillRect(0, Math.round(VH * 0.60), VW, Math.round(VH * 0.14));
+}
+
+function skyClouds(g, t, camX, VW, VH, hue) {
+  const off = (camX * 0.05 + t * 3) % 84;
+  for (let i = -1; i < VW / 84 + 2; i++) {
+    const x = Math.round(i * 84 - off);
+    const y = Math.round(VH * 0.30);
+    g.fillStyle = 'hsla(' + hue + ',58%,90%,0.09)';
+    g.fillRect(x, y, 68, 12);
+    g.fillRect(x + 16, y - 8, 34, 9);
+  }
+  const off2 = (camX * 0.09 + t * 4.5) % 120;
+  for (let i = -1; i < VW / 120 + 2; i++) {
+    const x = Math.round(i * 120 - off2);
+    const y = Math.round(VH * 0.44);
+    g.fillStyle = 'hsla(' + hue + ',52%,86%,0.07)';
+    g.fillRect(x, y, 96, 10);
+    g.fillRect(x + 26, y - 7, 44, 8);
+  }
+}
+
+
+function skyPalace(g, t, camX, VW, VH) {
+  // the palace is the sky in world 10: a lit hall that stays readable through the
+  // darkness pass, so the top of the screen is architecture, never an empty black band.
+  const baseY = Math.round(VH * 0.46);
+  const wallTop = Math.round(VH * 0.20);
+  const off = (camX * 0.08) % 92;
+  // wall between the columns
+  g.fillStyle = 'rgba(20,38,74,0.97)';
+  g.fillRect(0, wallTop, VW, baseY - wallTop);
+  // cornice along the top of the hall wall
+  g.fillStyle = 'rgba(150,190,240,0.85)';
+  g.fillRect(0, wallTop - 7, VW, 7);
+  g.fillStyle = 'rgba(12,24,48,0.97)';
+  g.fillRect(0, baseY - 10, VW, 10);
+  for (let i = -1; i < VW / 92 + 2; i++) {
+    const x = Math.round(i * 92 - off);
+    // tall arched window: dark glass with a lit core
+    g.fillStyle = 'rgba(5,10,22,0.98)';
+    g.fillRect(x + 28, wallTop + 16, 38, baseY - wallTop - 34);
+    g.fillRect(x + 31, wallTop + 10, 32, 8);
+    g.fillRect(x + 37, wallTop + 6, 20, 5);
+    g.fillStyle = 'rgba(96,196,255,0.62)';
+    g.fillRect(x + 32, wallTop + 22, 30, baseY - wallTop - 48);
+    g.fillStyle = 'rgba(206,240,255,0.50)';
+    g.fillRect(x + 32, wallTop + 22, 30, 5);
+    // column with a lit edge and a capital
+    g.fillStyle = 'rgba(58,92,146,0.98)';
+    g.fillRect(x + 4, -8, 20, baseY + 8);
+    g.fillStyle = 'rgba(176,212,255,0.95)';
+    g.fillRect(x + 4, -8, 5, baseY + 8);
+    g.fillRect(x - 4, baseY - 12, 36, 12);
+  }
+  // central dome over the hall
+  const dcx = Math.round(VW * 0.5);
+  const dy = wallTop + 2;
+  g.fillStyle = 'rgba(26,46,88,0.98)';
+  g.beginPath();
+  g.arc(dcx, dy, 62, Math.PI, Math.PI * 2);
+  g.fill();
+  // moonlit rim along the dome, and a lit cap on its upper left
+  g.fillStyle = 'rgba(176,212,255,0.80)';
+  g.beginPath();
+  g.arc(dcx, dy, 62, Math.PI * 1.02, Math.PI * 1.98);
+  g.arc(dcx, dy, 56, Math.PI * 1.98, Math.PI * 1.02, true);
+  g.fill();
+  // ribs across the dome so it reads as a dome, not a blank arc
+  g.fillStyle = 'rgba(120,164,222,0.55)';
+  g.fillRect(dcx - 2, dy - 62, 4, 62);
+  g.fillRect(dcx - 30, dy - 54, 3, 54);
+  g.fillRect(dcx + 27, dy - 54, 3, 54);
+  g.fillStyle = 'rgba(226,244,255,0.95)';
+  g.fillRect(dcx - 3, dy - 72, 6, 12);
+  g.fillRect(dcx - 7, dy - 74, 14, 4);
+  g.fillRect(dcx - 70, dy - 4, 140, 8);
+  g.fillStyle = 'rgba(96,196,255,0.55)';
+  g.fillRect(dcx - 26, dy + 10, 16, 30);
+  g.fillRect(dcx + 10, dy + 10, 16, 30);
+  g.fillStyle = 'rgba(226,244,255,0.35)';
+  g.fillRect(dcx - 26, dy + 10, 16, 4);
+  g.fillRect(dcx + 10, dy + 10, 16, 4);
+}
+
+function drawSkyFurniture(g, wid, t, camX, camY, gTop, VW, VH) {
+  const kind = SKY_KIND[wid] || 'clouds';
+  if (kind === 'aurora') { skyAurora(g, t, VW, VH, wid === 1);  }
+  else if (kind === 'cave') skyCave(g, t, camX, VW, VH);
+  else if (kind === 'volcano') skyVolcano(g, t, camX, VW, VH);
+  else if (kind === 'castle') skyCastle(g, t, camX, VW, VH);
+  else if (kind === 'clouds') skyClouds(g, t, camX, VW, VH, wid === 7 ? 42 : (wid === 2 ? 212 : 200));
+}
 
 /* ---------- per-world skyline ---------- */
 // one silhouette family per world: no two worlds share a skyline
@@ -4730,6 +4905,13 @@ const Game = {
       grd.addColorStop(1, 'rgba(2,5,10,0.95)');
       g.fillStyle = grd;
       g.fillRect(0, 0, VW, VH);
+    }
+
+    // world 10's palace is painted over the darkness: a lit hall in the distance reads
+    // through the light mechanic, with the aurora burning above it.
+    if (lv.theme && lv.theme.id === 10) {
+      skyAurora(g, this.t, VW, VH, true);
+      skyPalace(g, this.t, Camera.x, VW, VH);
     }
 
     this.blit();
