@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T19:25">
+<meta name="penguin-build" content="2026-12-26T19:31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3603,20 +3603,102 @@ const ENEMY_SPRITE = { hunter: 8, wolf: 7, eagle: 5, robot: 1, golem: 3, bomber:
 const ENEMY_DRAW = { hunter: 56, wolf: 48, eagle: 44, robot: 52, golem: 64, bomber: 52, turret: 54, burrower: 50, runner: 50 };
 
 function drawEnemy(g, e, t) {
-  if (!ATLAS.ready) return;
-  const i = ENEMY_SPRITE[e.type] || 8;
-  let anim = `e${i}_idle`;
-  if (e.hurtT > 0) anim = `e${i}_hurt`;
-  else if (Math.abs(e.vx) > 6 || e.kind === 'flyer') anim = `e${i}_walk`;
-  const name = animFrame(anim, e.animT || t, 1) || anim + '#0';
-  const f = frameRect(name);
-  if (!f) return;
-  const hh = ENEMY_DRAW[e.type] || 56;
-  const ww = hh * (f[2] / f[3]);
-  const bx = e.cx - ww / 2;
-  const by = e.y + e.h - hh;
-  if (e.hurtT > 0 && Math.floor(t * 24) % 2 === 0) return;
-  drawFrame(g, name, bx, by, ww, hh, e.vx > 0, null);
+  const c = e.def.color;
+  g.save();
+  if (e.dead) { g.globalAlpha = Math.max(0, 1 - e.deadT * 2.2); g.translate(0, e.deadT * 20); }
+  if (e.hurtT > 0) { g.globalAlpha = 0.85; }
+  const x = e.x + e.w / 2, y = e.y + e.h;
+  g.translate(x, y);
+  const f = e.vx >= 0 ? 1 : -1;
+  g.scale(f, 1);
+  const wob = Math.sin(e.animT * 8) * 2;
+
+  if (e.type === 'hunter') {
+    g.fillStyle = c; g.beginPath(); g.ellipse(0, -14, 11, 14, 0, 0, 6.283); g.fill();
+    g.fillStyle = '#e8f2ff'; g.beginPath(); g.ellipse(2, -11, 6, 8, 0, 0, 6.283); g.fill();
+    g.fillStyle = '#ffb347'; g.beginPath(); g.moveTo(9, -18); g.lineTo(16, -16); g.lineTo(9, -13); g.closePath(); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(6, -20, 3, 0, 6.283); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(7, -20, 1.5, 0, 6.283); g.fill();
+    // spear
+    g.strokeStyle = '#8b6b4a'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-2, -26); g.lineTo(14, -30); g.stroke();
+    g.fillStyle = '#cfe9ff'; g.beginPath(); g.moveTo(14, -33); g.lineTo(21, -30); g.lineTo(14, -27); g.closePath(); g.fill();
+  } else if (e.type === 'wolf') {
+    g.fillStyle = c;
+    g.beginPath(); g.ellipse(0, -11, 17, 9, 0, 0, 6.283); g.fill();
+    g.beginPath(); g.ellipse(-13, -16, 7, 7, 0, 0, 6.283); g.fill();
+    g.beginPath(); g.moveTo(-17, -22); g.lineTo(-14, -28); g.lineTo(-11, -21); g.closePath(); g.fill();
+    g.fillStyle = '#2b3b52';
+    g.fillRect(-12, -6 + wob * 0.2, 4, 7); g.fillRect(-2, -6 - wob * 0.2, 4, 7);
+    g.fillRect(8, -6 + wob * 0.2, 4, 7);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(-16, -17, 2.2, 0, 6.283); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(-16.5, -17, 1.1, 0, 6.283); g.fill();
+    g.fillStyle = '#ff6b8b'; g.beginPath(); g.arc(-21, -14, 2, 0, 6.283); g.fill();
+  } else if (e.type === 'golem') {
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(-17, 0); g.lineTo(-19, -20); g.lineTo(-8, -36); g.lineTo(8, -36); g.lineTo(19, -20); g.lineTo(17, 0);
+    g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.45)';
+    g.beginPath(); g.moveTo(-8, -34); g.lineTo(2, -34); g.lineTo(-2, -18); g.closePath(); g.fill();
+    g.fillStyle = '#7fd8ff';
+    g.beginPath(); g.arc(-6, -26, 3.2, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(6, -26, 3.2, 0, 6.283); g.fill();
+    g.fillStyle = '#0b2030';
+    g.beginPath(); g.arc(-6, -26, 1.4, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(6, -26, 1.4, 0, 6.283); g.fill();
+  } else if (e.type === 'robot') {
+    g.fillStyle = '#9fb4c9'; g.fillRect(-13, -30, 26, 26);
+    g.fillStyle = c; g.fillRect(-10, -27, 20, 16);
+    g.fillStyle = '#ff6b8b'; g.beginPath(); g.arc(0, -19, 4.5, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(-1.5, -20.5, 1.6, 0, 6.283); g.fill();
+    g.fillStyle = '#6b7f96'; g.fillRect(-9, -4, 18, 4);
+    g.fillStyle = '#9fb4c9'; g.fillRect(-2, -34, 4, 5);
+    g.fillStyle = '#ffd166'; g.beginPath(); g.arc(0, -35, 2.4, 0, 6.283); g.fill();
+  } else if (e.type === 'eagle') {
+    const flap = Math.sin(e.animT * 12) * 8;
+    g.fillStyle = c;
+    g.beginPath(); g.ellipse(0, -12, 12, 8, 0, 0, 6.283); g.fill();
+    g.beginPath(); g.moveTo(-6, -14); g.lineTo(-26, -18 - flap); g.lineTo(-4, -8); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(6, -14); g.lineTo(26, -18 - flap); g.lineTo(4, -8); g.closePath(); g.fill();
+    g.fillStyle = '#ffb347'; g.beginPath(); g.moveTo(10, -13); g.lineTo(18, -11); g.lineTo(10, -9); g.closePath(); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(6, -14, 1.8, 0, 6.283); g.fill();
+  } else if (e.type === 'bomber') {
+    g.fillStyle = '#3a2b22'; g.fillRect(-8, -8, 4, 8); g.fillRect(4, -8, 4, 8);
+    g.fillStyle = c; g.beginPath(); g.arc(0, -20, 13, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.32)'; g.beginPath(); g.arc(-4, -25, 5, 0, 6.283); g.fill();
+    g.strokeStyle = '#c9b18a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -33); g.quadraticCurveTo(4, -38, 1, -41); g.stroke();
+    g.fillStyle = Math.floor(t * 10) % 2 ? '#ffd166' : '#ff6b3d'; g.beginPath(); g.arc(1, -42, 3, 0, 6.283); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(-4, -20, 3.4, 0, 6.283); g.arc(4, -20, 3.4, 0, 6.283); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(-3, -20, 1.6, 0, 6.283); g.arc(5, -20, 1.6, 0, 6.283); g.fill();
+  } else if (e.type === 'turret') {
+    g.fillStyle = '#5b6f85'; g.fillRect(-14, -8, 28, 8);
+    g.fillStyle = '#7d94a6'; g.fillRect(-10, -14, 20, 7);
+    g.fillStyle = c; g.beginPath(); g.arc(0, -22, 11, 0, 6.283); g.fill();
+    g.fillStyle = '#2b3b52'; g.fillRect(2, -26, 16, 6);
+    g.fillStyle = '#ffd166'; g.beginPath(); g.arc(-2, -24, 3.4, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(-5, -27, 2.6, 0, 6.283); g.fill();
+  } else if (e.type === 'burrower') {
+    g.fillStyle = 'rgba(120,90,60,.30)'; g.beginPath(); g.ellipse(0, -3, 17, 5, 0, 0, 6.283); g.fill();
+    g.fillStyle = c; g.beginPath(); g.ellipse(0, -12, 15, 12, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#6d8f7a';
+    for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 8 - 3, -20); g.lineTo(i * 8, -28); g.lineTo(i * 8 + 3, -20); g.closePath(); g.fill(); }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(-5, -14, 3, 0, 6.283); g.arc(5, -14, 3, 0, 6.283); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(-5, -14, 1.4, 0, 6.283); g.arc(5, -14, 1.4, 0, 6.283); g.fill();
+  } else if (e.type === 'runner') {
+    g.fillStyle = c; g.beginPath(); g.ellipse(0, -18, 8, 13, -0.25, 0, 6.283); g.fill();
+    g.fillStyle = '#ff6b8b'; g.fillRect(-9, -27, 15, 4);
+    g.beginPath(); g.moveTo(-9, -26); g.lineTo(-21, -23 + wob); g.lineTo(-9, -21); g.closePath(); g.fill();
+    g.fillStyle = '#2b3b52'; g.fillRect(-5, -7 + wob * 0.3, 4, 7); g.fillRect(2, -7 - wob * 0.3, 4, 7);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(3, -23, 2.6, 0, 6.283); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(4, -23, 1.2, 0, 6.283); g.fill();
+  }
+  // hp pips
+  if (e.maxHp > 1 && e.hp < e.maxHp && !e.dead) {
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-16, -46, 32, 4);
+    g.fillStyle = '#ff6b8b'; g.fillRect(-16, -46, 32 * (e.hp / e.maxHp), 4);
+  }
+  g.restore();
 }
 
 /* ---------- boss ---------- */
