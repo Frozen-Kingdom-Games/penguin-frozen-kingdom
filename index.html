@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T12:07">
+<meta name="penguin-build" content="2026-12-26T12:11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2918,28 +2918,20 @@ const Backdrop = {
       const A = rgb(W.sky[0]), B = rgb(W.sky[1]), C = rgb(W.sky[2]);
       const lerp3 = (a, b, k) => [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)];
       const css = (c2, al) => 'rgba(' + c2[0] + ',' + c2[1] + ',' + c2[2] + ',' + al + ')';
+      // smooth vertical ramp, quantised to 2-pixel rows so it stays pixel art.
+      // No checker, no dither blocks: nothing that reads as a seam across the screen.
       const NB = 6;
-      const bandH = shh / NB;
       const cols = [];
       for (let i = 0; i < NB; i++) {
         const k = i / (NB - 1);
         cols.push(k < 0.5 ? lerp3(A, B, k * 2) : lerp3(B, C, (k - 0.5) * 2));
       }
-      sg.fillStyle = css(cols[0], 1); sg.fillRect(0, 0, sw, shh);
-      for (let i = 1; i < NB; i++) {
-        const y0 = Math.round(i * bandH);
-        sg.fillStyle = css(cols[i], 1); sg.fillRect(0, y0, sw, shh - y0);
-        // 8 rows of checker around each seam, 2x2 blocks, so the bands melt instead of meeting on a line
-        for (let r = 0; r < 8; r++) {
-          const yy = y0 - 4 + r;
-          if (yy < 0 || yy >= shh) continue;
-          const useLower = r < 4;
-          sg.fillStyle = css(useLower ? cols[i] : cols[i - 1], 1);
-          const off = (Math.floor(r / 2) % 2);
-          for (let x = off * 2; x < sw; x += 4) {
-            sg.fillRect(x, yy, 2, 1);
-          }
-        }
+      const ROW = 2;
+      for (let y = 0; y < shh; y += ROW) {
+        const k = y / Math.max(1, shh - 1);
+        const seg = k < 0.5 ? [A, B, k * 2] : [B, C, (k - 0.5) * 2];
+        sg.fillStyle = css(lerp3(seg[0], seg[1], seg[2]), 1);
+        sg.fillRect(0, y, sw, Math.min(ROW, shh - y));
       }
       Backdrop._sky = sc; Backdrop._skyKey = skyKey;
     }
@@ -4251,18 +4243,38 @@ const Game = {
       }
     }
 
-    // tutorial hint, first seconds of the first five levels
+    // tutorial hint: a bubble that fits its own text, with 16px of padding on each side.
+    // Arabic is never scaled to fit (maxWidth would squash the joins), it wraps instead.
     if (this.hint && this.bannerT <= 0) {
       g.font = '700 12px "Cairo",system-ui,sans-serif';
-      const tw = Math.min(g.measureText(this.hint).width + 26, VW - 20);
-      const px0 = clamp(p.cx - Camera.x - tw / 2, 8, VW - tw - 8);
-      const hy = clamp(p.y - Camera.y - 52, 64, VH * 0.62);
-      const hx = px0;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+      const maxW = VW - 56;
+      let lines = [this.hint];
+      if (g.measureText(this.hint).width > maxW) {
+        const words = this.hint.split(' ');
+        let a = '', b = '';
+        for (const w of words) {
+          if (!b && g.measureText(a ? a + ' ' + w : w).width <= maxW) a = a ? a + ' ' + w : w;
+          else b = b ? b + ' ' + w : w;
+        }
+        if (a) lines = b ? [a, b] : [a];
+      }
+      const lw = Math.max.apply(null, lines.map(s2 => g.measureText(s2).width));
+      const bw = Math.round(Math.min(lw + 32, VW - 16));
+      const bh = lines.length === 1 ? 28 : 46;
+      const bx = Math.round(clamp(p.cx - Camera.x - bw / 2, 8, VW - bw - 8));
+      const by = Math.round(clamp(p.y - Camera.y - 54 - (bh - 28), 64, VH * 0.62));
+      g.globalAlpha = 1;
       g.fillStyle = '#0d1b30';
-      g.fillRect(hx, hy, tw, 26);
-      g.strokeStyle = '#cfe9ff'; g.lineWidth = 2; g.strokeRect(hx + 1, hy + 1, tw - 2, 24);
-      g.fillStyle = '#eaf4ff'; g.textAlign = 'center';
-      g.fillText(this.hint, VW / 2, hy + 18, VW - 30);
+      g.fillRect(bx, by, bw, bh);
+      // little tail pointing at the penguin
+      g.fillRect(bx + Math.round(bw / 2) - 5, by + bh, 10, 3);
+      g.fillRect(bx + Math.round(bw / 2) - 3, by + bh + 3, 6, 3);
+      g.strokeStyle = '#cfe9ff'; g.lineWidth = 2;
+      g.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+      g.fillStyle = '#eaf4ff';
+      lines.forEach((s2, i) => g.fillText(s2, bx + bw / 2, by + (lines.length === 1 ? Math.round(bh / 2) : 16 + i * 16)));
+      g.direction = 'ltr'; g.textBaseline = 'alphabetic';
     }
 
     // world 5: the light only reaches as far as the penguin
