@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-26T12:18">
+<meta name="penguin-build" content="2026-12-26T12:21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2987,7 +2987,7 @@ const Backdrop = {
 
 
 /* ---------- per-world skyline ---------- */
-const RIDGE_STYLE = { 1: 'peaks', 2: 'dunes', 3: 'blocks', 4: 'spires', 5: 'forest', 6: 'crystals', 7: 'spires', 8: 'blocks', 9: 'dunes', 10: 'crystals' };
+const RIDGE_STYLE = { 1: 'peaks', 2: 'forest', 3: 'spires', 4: 'crystals', 5: 'dunes', 6: 'blocks', 7: 'blocks', 8: 'peaks', 9: 'spires', 10: 'crystals' };
 
 function hsl2css(h, s, l) { return 'hsl(' + Math.round(h) + ',' + Math.round(s * 100) + '%,' + Math.round(l * 100) + '%)'; }
 
@@ -3032,8 +3032,8 @@ function drawWorldRidge(g, lv, camX, camY, gTop, tint) {
 
   // the element that makes this world itself, not a recolour of another
   const par2 = camX * 0.16;
-  if (w === 2) {
-    // ice cave: pillars hanging from the ceiling and rising from the floor
+  if (w === 4) {
+    // crystal cave: pillars hanging from the ceiling and rising from the floor
     g.fillStyle = hsl2css(tint.h, 0.30, 0.24);
     for (let i = -1; i < 9; i++) {
       const x = Math.round(((i * 96 - par2) % (VW + 120) + VW + 120) % (VW + 120) - 60);
@@ -3042,9 +3042,16 @@ function drawWorldRidge(g, lv, camX, camY, gTop, tint) {
       g.fillRect(x + 4, Math.round(topH - camY * 0.05), 8, 10);
       g.fillRect(x, Math.round(yBase - botH), 14, Math.round(botH));
       g.fillRect(x + 3, Math.round(yBase - botH - 8), 8, 9);
+      // crystal shards growing out of the cave floor
+      g.fillStyle = 'rgba(177,151,252,0.85)';
+      g.fillRect(x + 20, Math.round(yBase - 16), 4, 16);
+      g.fillRect(x + 22, Math.round(yBase - 26), 3, 10);
+      g.fillStyle = 'rgba(217,201,255,0.9)';
+      g.fillRect(x + 21, Math.round(yBase - 22), 1, 6);
+      g.fillStyle = hsl2css(tint.h, 0.30, 0.24);
     }
-  } else if (w === 3) {
-    // snow forest: two rows of conifers, the near one dark and dense, plus ground fog
+  } else if (w === 2) {
+    // pine forest: two rows of conifers, the near one dark and dense, plus ground fog
     const col3a = hsl2css(tint.h, 0.22, 0.26);
     const col3 = hsl2css(tint.h, 0.26, 0.17);
     for (let i = -1; i < 14; i++) {
@@ -3061,8 +3068,8 @@ function drawWorldRidge(g, lv, camX, camY, gTop, tint) {
     fog.addColorStop(1, 'rgba(226,244,255,0.26)');
     g.fillStyle = fog;
     g.fillRect(0, Math.round(yBase - 78), VW, 90);
-  } else if (w === 4) {
-    // open summit: sky above, a sea of cloud below the ledge, and a cliff edge
+  } else if (w === 3) {
+    // glacier peaks: sky above, a sea of cloud below the ledge, and a cliff edge
     const light = hsl2css(tint.h, 0.12, 0.72);
     for (let row = 0; row < 4; row++) {
       const y = yBase + 10 + row * 22;
@@ -3127,6 +3134,16 @@ function pineSilhouette(g, x, base, h, col) {
 }
 
 
+
+const SKIN = {
+  1: { top: '#f6fbff', mid: '#d7e8f5', low: '#b9d2e4', rim: '#ffffff', edge: 'lumps' },
+  3: { top: '#c9e9fb', mid: '#8fc6e6', low: '#6ba8cc', rim: '#eafaff', edge: 'facet' },
+  5: { top: '#d8f6ff', mid: '#86c9e0', low: '#5ea3bd', rim: '#ffffff', edge: 'crack' },
+  6: { top: '#a8bccb', mid: '#7d94a6', low: '#5d7383', rim: '#cfe0ea', edge: 'streak' },
+  9: { top: '#eef3f9', mid: '#c3cfdb', low: '#9fb0bf', rim: '#ffffff', edge: 'block' },
+  10: { top: '#e6e0ff', mid: '#b3a8e6', low: '#8b7fc4', rim: '#f6f2ff', edge: 'spark' }
+};
+
 /* one world's ground crust: 12 pixels that tell the player where they are */
 function groundSkin(g, wx, wy, x, y, w, tint) {
   const r = (x * 29 + y * 13) % 11;
@@ -3137,12 +3154,33 @@ function groundSkin(g, wx, wy, x, y, w, tint) {
     g.fillStyle = '#1e3223'; g.fillRect(wx, wy + 8, TILE, 4);
     if (r === 1) { g.fillStyle = '#5b8256'; g.fillRect(wx + 6, wy - 3, 2, 4); g.fillRect(wx + 12, wy - 2, 2, 3); }
     if (r === 4) { g.fillStyle = '#243b28'; g.fillRect(wx + 4, wy + 4, 5, 2); }
-  } else if (w === 3) {
-    // glacier: polished blue ice with a bright lip
-    g.fillStyle = '#dff2ff'; g.fillRect(wx, wy, TILE, 6);
-    g.fillStyle = '#a9d8f0'; g.fillRect(wx, wy + 6, TILE, 4);
-    g.fillStyle = '#7fb6d4'; g.fillRect(wx, wy + 10, TILE, 2);
-    if (r === 2) { g.fillStyle = '#ffffff'; g.fillRect(wx + 8, wy, 6, 2); }
+  } else if (SKIN[w]) {
+    // crust from a per-world table: colour, rim and edge shape all differ, so the strip
+    // under the player reads as a different surface in every world
+    const k = SKIN[w];
+    g.fillStyle = k.top; g.fillRect(wx, wy, TILE, 5);
+    g.fillStyle = k.mid; g.fillRect(wx, wy + 5, TILE, 4);
+    g.fillStyle = k.low; g.fillRect(wx, wy + 9, TILE, 3);
+    g.fillStyle = k.rim; g.fillRect(wx, wy, TILE, 1);
+    g.fillStyle = 'rgba(6,14,26,0.55)'; g.fillRect(wx, wy + 12, TILE, 2);
+    if (k.edge === 'lumps') {
+      if (r % 3 === 0) { g.fillStyle = k.rim; g.fillRect(wx + 5, wy - 2, 7, 2); }
+      if (r === 7) { g.fillStyle = k.mid; g.fillRect(wx + 18, wy + 4, 6, 2); }
+    } else if (k.edge === 'facet') {
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(wx + 6, wy + 2, 1, 8);
+      g.fillStyle = 'rgba(70,140,180,0.55)'; g.fillRect(wx + 20, wy + 1, 1, 9);
+    } else if (k.edge === 'crack') {
+      if (r === 2) { g.fillStyle = 'rgba(60,120,150,0.75)'; g.fillRect(wx + 10, wy + 2, 1, 6); g.fillRect(wx + 11, wy + 8, 4, 1); }
+    } else if (k.edge === 'streak') {
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(wx + (r * 3) % 20, wy + 3, 11, 1);
+      if (r === 4) { g.fillStyle = k.low; g.fillRect(wx + 14, wy - 1, 5, 2); }
+    } else if (k.edge === 'block') {
+      g.fillStyle = 'rgba(90,110,130,0.45)'; g.fillRect(wx, wy + 4, TILE, 1); g.fillRect(wx + ((r % 2) ? 8 : 24), wy, 1, 4);
+    } else if (k.edge === 'spark') {
+      if (r === 3) { g.fillStyle = '#ffffff'; g.fillRect(wx + 9, wy + 2, 2, 2); }
+      if (r === 8) { g.fillStyle = '#cbb8ff'; g.fillRect(wx + 19, wy + 5, 2, 2); }
+    }
+  } else if (false) {
   } else if (w === 4) {
     // crystal cave: dark rock with crystal flecks
     g.fillStyle = '#2b3550'; g.fillRect(wx, wy, TILE, 10);
@@ -3172,17 +3210,6 @@ function groundSkin(g, wx, wy, x, y, w, tint) {
     g.fillStyle = '#20140f'; g.fillRect(wx, wy + 10, TILE, 2);
     if (r === 2) { g.fillStyle = '#ff8f5e'; g.fillRect(wx + 7, wy + 2, 6, 2); g.fillRect(wx + 11, wy + 4, 2, 3); }
     if (r === 6) { g.fillStyle = 'rgba(255,143,94,0.5)'; g.fillRect(wx + 4, wy + 5, 3, 2); }
-  } else if (w === 9) {
-    // sky citadel: pale cut stone
-    g.fillStyle = '#e9f1fa'; g.fillRect(wx, wy, TILE, 9);
-    g.fillStyle = '#b9c9da'; g.fillRect(wx, wy + 9, TILE, 3);
-    g.fillStyle = 'rgba(120,145,170,0.5)'; g.fillRect(wx, wy + 4, TILE, 1); g.fillRect(wx + 10, wy, 1, 4);
-  } else if (w === 10) {
-    // ice palace: polished violet ice
-    g.fillStyle = '#e8e4ff'; g.fillRect(wx, wy, TILE, 7);
-    g.fillStyle = '#b9b0e8'; g.fillRect(wx, wy + 7, TILE, 5);
-    g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(wx + 3, wy + 1, 8, 1);
-    if (r === 4) { g.fillStyle = '#b197fc'; g.fillRect(wx + 12, wy + 3, 3, 3); }
   } else {
     // frozen shore: the original snow crust
     g.fillStyle = '#f4faff'; g.fillRect(wx, wy, TILE, 9);
