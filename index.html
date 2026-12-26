@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cellipse cx=%2732%27 cy=%2734%27 rx=%2721%27 ry=%2725%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2733%27 cy=%2738%27 rx=%2713%27 ry=%2717%27 fill=%27%23f4fbff%27/%3E%3Cellipse cx=%2732%27 cy=%2722%27 rx=%2715%27 ry=%2714%27 fill=%27%2316283c%27/%3E%3Cellipse cx=%2726%27 cy=%2720%27 rx=%275%27 ry=%275.6%27 fill=%27%23fff%27/%3E%3Cellipse cx=%2737%27 cy=%2720%27 rx=%274.4%27 ry=%275%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2727.4%27 cy=%2720.6%27 r=%272.5%27 fill=%27%23101820%27/%3E%3Ccircle cx=%2737.8%27 cy=%2720.6%27 r=%272.2%27 fill=%27%23101820%27/%3E%3Cpath d=%27M43 23 L54 26 L43 29 Z%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2725%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3Cellipse cx=%2739%27 cy=%2758%27 rx=%277%27 ry=%273.4%27 fill=%27%23ffb347%27/%3E%3C/svg%3E">
 
-<meta name="penguin-build" content="2026-12-25T19:08">
+<meta name="penguin-build" content="2026-12-26T11:28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1323,7 +1323,7 @@ function generateLevel(w, l) {
   const rng = mulberry32(hashSeed(w, l));
   // levels stop a few rows under the surface: the camera shows the level, not a slab of
   // rock under it (the deep fill below the last row still covers the rest of the screen)
-  const rows = boss ? 18 : 19;
+  const rows = boss ? 22 : 19;
   const cols = boss ? 60 : 110 + Math.floor(rng() * 45) + w * 2;
   const tiles = new Uint8Array(cols * rows);
   const idx = (x, y) => y * cols + x;
@@ -3366,8 +3366,9 @@ const Camera = {
       const half = (b.drawW || VW * 0.45) / 2, marg = 28;
       const mid = (p.cx + b.cx) / 2;
       let tx = mid - VW / 2;
-      tx = Math.max(tx, b.cx + half + marg - VW);
-      tx = Math.min(tx, b.cx - half - marg);
+      // the player never leaves the frame: he stays inside the middle third, and the
+      // camera leans toward the boss only as far as that allows
+      tx = clamp(tx, p.cx - VW * 0.62, p.cx - VW * 0.34);
       this.tx = clamp(tx, 0, Math.max(0, level.width - VW));
     } else {
       this.tx = clamp(p.cx + lookX - VW / 2, 0, Math.max(0, level.width - VW));
