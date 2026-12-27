@@ -439,6 +439,10 @@ const BART = {
     box(34, 10, 4, 74, 2, '#eaf2ff'); oval(36, 6, 7, 7, '#7fd8ff'); g.restore(); }
 };
 const BATTACK = { frostlord: 'wave', grove: 'wave', crystal: 'ball', storm: 'laser', snowman: 'ball', wraith: 'wave', stone: 'ball', gate: 'laser', throne: 'wave' };
+const _say = say;
+say = function (m) {
+  _say(String(m).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim());
+};
 window.__dbg = function () {
   return { bad: bad.length, shots: shots.length, kind: boss ? boss.kind : null,
            bx: boss ? Math.round(boss.x) : -1, by: boss ? Math.round(boss.y) : -1,
@@ -514,7 +518,7 @@ screen = function (name, arg) {
     const sh = $('sheet'); sh.hidden = false; $('pad').hidden = true; $('hud').hidden = true;
     const st = totalStars(), got10 = (save.ach || []).length;
     sh.innerHTML = '<div class="card">' +
-      '<h1>🎆 خلّصت اللعبة</h1>' +
+      '<h1>خلّصت اللعبة</h1>' +
       '<p>عشرين مرحلة وعشرة زعماء، وآخرهم ملك الجليد. ليلة رأس السنة رجعت.</p>' +
       '<h1>' + '★'.repeat(arg) + '☆'.repeat(3 - arg) + '</h1>' +
       '<p>نجومك: ' + st + ' من ' + (LV.length * 3) + '</p>' +
@@ -530,13 +534,24 @@ screen = function (name, arg) {
     const have = save.ach || [];
     sh.innerHTML = '<div class="card"><h2>الإنجازات</h2>' +
       '<p>' + have.length + ' من ' + ACHS.length + '</p>' +
-      ACHS.map(function (a) { return item(a[1], a[2], have.indexOf(a[0]) >= 0 ? '✅' : '🔒'); }).join('') +
+      ACHS.map(function (a) { return item(a[1], a[2], have.indexOf(a[0]) >= 0 ? '<b style="color:#ffc94d">★</b>' : '<span style="opacity:.45">☆</span>'); }).join('') +
       B('menu', 'رجوع') + '</div>';
     sh.scrollTop = 0;
     return;
   }
-  return _achScreen(name, arg);
+  const out = _achScreen(name, arg);
+  if (name === 'menu') scrubMenu();
+  return out;
 };
+function scrubMenu() {
+  // the gift button ships with an emoji the bundled fonts do not carry
+  for (const b of document.querySelectorAll('#sheet button')) {
+    if (b.textContent.indexOf('\u{1F381}') >= 0) {
+      b.textContent = b.textContent.replace('\u{1F381}', '').replace(/\s+/g, ' ').trim();
+    }
+  }
+}
+scrubMenu();
 
 if(location.hash==='#test')window.__t={load,play,step,draw,set,get:()=>({p,state,foes,boss,L,got,li,solids,plats}),god:()=>{p.hp=99;p.inv=1}};
 })();
