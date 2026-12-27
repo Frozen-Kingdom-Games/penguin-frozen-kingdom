@@ -591,6 +591,18 @@ function scrubEmoji() {
     n.nodeValue = v.replace(re, '').replace(/\s+/g, ' ').trim();
   }
 }
+/* keep the level name fully readable: shrink its font until it fits its box */
+function fitStage() {
+  const el = $('stage');
+  if (!el) return;
+  el.style.fontSize = '12px';
+  let fs = 12;
+  while (fs > 8 && el.scrollWidth > el.clientWidth + 1) {
+    fs -= 0.5;
+    el.style.fontSize = fs + 'px';
+  }
+}
+
 const _hud = hud;
 hud = function () {
   _hud();
@@ -598,7 +610,9 @@ hud = function () {
   if (st) {
     st.textContent = 'عملات ' + save.coins + '  ·  سمك ' + got.fish + '/3';
   }
+  fitStage();
 };
+window.addEventListener('resize', fitStage);
 scrubEmoji();
 
 if(location.hash==='#test')window.__t={load,play,step,draw,set,get:()=>({p,state,foes,boss,L,got,li,solids,plats}),god:()=>{p.hp=99;p.inv=1}};
