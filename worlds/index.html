@@ -522,7 +522,7 @@ screen = function (name, arg) {
       '<p>عشرين مرحلة وعشرة زعماء، وآخرهم ملك الجليد. ليلة رأس السنة رجعت.</p>' +
       '<h1>' + '★'.repeat(arg) + '☆'.repeat(3 - arg) + '</h1>' +
       '<p>نجومك: ' + st + ' من ' + (LV.length * 3) + '</p>' +
-      '<p>🪙 ' + save.coins + ' · 🏆 ' + got10 + ' من ' + ACHS.length + '</p>' +
+      '<p>عملات: ' + save.coins + ' · إنجازات: ' + got10 + ' من ' + ACHS.length + '</p>' +
       B('menu', 'القائمة', 'main') +
       '<div class="row">' + B('map', 'الخريطة') + B('ach', 'الإنجازات') + '</div>' +
       '</div>';
@@ -542,6 +542,14 @@ screen = function (name, arg) {
   const out = _achScreen(name, arg);
   if (name === 'menu') scrubMenu();
   return out;
+};
+const _hud = hud;
+hud = function () {
+  _hud();
+  const st = $('stats');
+  if (st) {
+    st.textContent = 'عملات ' + save.coins + '  ·  سمك ' + got.fish + '/3';
+  }
 };
 function scrubMenu() {
   // the gift button ships with an emoji the bundled fonts do not carry
