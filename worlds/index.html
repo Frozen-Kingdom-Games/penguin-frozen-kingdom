@@ -497,6 +497,20 @@ update = function (dt) {
    Same rule as the bosses above: new code only, appended. The original
    functions are wrapped, never edited, and removing this block restores
    the original behaviour. */
+/* HUD: one compact row so the canvas boss bar sits clear underneath it */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = [
+    '#hud{top:6px;left:6px;right:6px;gap:6px;align-items:center}',
+    '#hud .chip{padding:2px 8px;font-size:12px;line-height:1.6;white-space:nowrap;border-radius:10px}',
+    '#hearts{display:inline;font-size:13px;letter-spacing:1px;margin-inline-end:6px}',
+    '#stats{display:inline;font-size:11px;opacity:.95}',
+    '#stage{font-size:12px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#pauseBtn{padding:3px 8px;font-size:12px;line-height:1.4}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
 const ACHS = [
   ['first', 'أول عدو', 'اهزم أي عدو'],
   ['fish', 'صياد السمك الذهبي', '3 سمكات في مرحلة'],
