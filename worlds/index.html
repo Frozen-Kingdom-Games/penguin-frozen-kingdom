@@ -470,6 +470,8 @@ load = function (i) {
     const scale = 1 + Math.max(0, i - 1) * 0.05;
     boss.max = Math.round(18 * scale);
     boss.hp = boss.max;
+    // start the arena with the boss already in frame instead of far off-screen
+    if (boss.x > 300) boss.x = 300;
   }
 };
 bossDraw = function () {
@@ -531,9 +533,10 @@ screen = function (name, arg) {
   if (name === 'win' && li === LV.length - 1) {
     const sh = $('sheet'); sh.hidden = false; $('pad').hidden = true; $('hud').hidden = true;
     const st = totalStars(), got10 = (save.ach || []).length;
+    const nLv = LV.length, nBoss = LV.filter(function (l) { return l.boss; }).length;
     sh.innerHTML = '<div class="card">' +
       '<h1>خلّصت اللعبة</h1>' +
-      '<p>عشرين مرحلة وعشرة زعماء، وآخرهم ملك الجليد. ليلة رأس السنة رجعت.</p>' +
+      '<p>' + nLv + ' مرحلة و' + nBoss + ' زعماء، وآخرهم ' + LV[LV.length - 1].name + '. ليلة رأس السنة رجعت.</p>' +
       '<h1>' + '★'.repeat(arg) + '☆'.repeat(3 - arg) + '</h1>' +
       '<p>نجومك: ' + st + ' من ' + (LV.length * 3) + '</p>' +
       '<p>عملات: ' + save.coins + ' · إنجازات: ' + got10 + ' من ' + ACHS.length + '</p>' +
@@ -554,9 +557,26 @@ screen = function (name, arg) {
     return;
   }
   const out = _achScreen(name, arg);
-  if (name === 'menu') scrubMenu();
+  scrubEmoji();
   return out;
 };
+function scrubEmoji() {
+  // nothing drawn may carry an emoji: the bundled fonts do not have them
+  const re = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}]/gu;
+  const walk = document.createTreeWalker($('sheet'), NodeFilter.SHOW_TEXT);
+  const hits = [];
+  while (walk.nextNode()) {
+    const n = walk.currentNode;
+    if (re.test(n.nodeValue)) hits.push(n);
+    re.lastIndex = 0;
+  }
+  const words = { '\u{1FA99}': 'عملات ', '\u{1F41F}': 'سمك ', '\u{1F3C6}': 'إنجاز ', '\u{1F3C1}': '' };
+  for (const n of hits) {
+    let v = n.nodeValue;
+    for (const k in words) v = v.split(k).join(words[k]);
+    n.nodeValue = v.replace(re, '').replace(/\s+/g, ' ').trim();
+  }
+}
 const _hud = hud;
 hud = function () {
   _hud();
@@ -565,15 +585,7 @@ hud = function () {
     st.textContent = 'عملات ' + save.coins + '  ·  سمك ' + got.fish + '/3';
   }
 };
-function scrubMenu() {
-  // the gift button ships with an emoji the bundled fonts do not carry
-  for (const b of document.querySelectorAll('#sheet button')) {
-    if (b.textContent.indexOf('\u{1F381}') >= 0) {
-      b.textContent = b.textContent.replace('\u{1F381}', '').replace(/\s+/g, ' ').trim();
-    }
-  }
-}
-scrubMenu();
+scrubEmoji();
 
 if(location.hash==='#test')window.__t={load,play,step,draw,set,get:()=>({p,state,foes,boss,L,got,li,solids,plats}),god:()=>{p.hp=99;p.inv=1}};
 })();
