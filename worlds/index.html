@@ -304,7 +304,7 @@ function draw(){
   g.textAlign='center';g.direction='rtl';
   if(state==='play'&&boss&&!boss.dead){const bw=Math.min(300,W-60);box((W-bw)/2,72,bw,10,5,'#0b1640');box((W-bw)/2,72,Math.max(0,bw*boss.hp/boss.max),10,5,'#e8455f')}
   if(winT&&boss&&boss.dead){g.fillStyle='#ffc94d';g.font='400 64px Lalezar, sans-serif';g.fillText('2027',W/2,H*.3)}
-  if(state==='play'&&toastT>0){g.fillStyle='#0b1640dd';box(W/2-130,100,260,32,12,'#0b1640dd');g.fillStyle='#fff';g.font='800 16px Tajawal, sans-serif';g.fillText(toast,W/2,121)}
+  if(state==='play'&&toastT>0){g.fillStyle='#0b1640dd';box(W/2-130,88,260,32,12,'#0b1640dd');g.fillStyle='#fff';g.font='800 16px Tajawal, sans-serif';g.fillText(toast,W/2,109)}
 }
 function hud(){if(!p)return;$('hearts').textContent='♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(Math.max(0,maxHp()-p.hp));$('stats').textContent='🪙 '+save.coins+'  🐟 '+got.fish+'/3';$('stage').textContent=(li+1)+'. '+L.name}
 
@@ -618,14 +618,30 @@ window.addEventListener('resize', fitStage);
 (function () {
   const st = document.createElement('style');
   st.textContent = [
-    '#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:24vh;max-width:96%;' +
-      'background:#0b1640ee;border:1px solid #7fd8ff88;border-radius:12px;padding:8px 12px;' +
-      'font-size:13px;line-height:1.5;text-align:center;color:#eaf6ff;z-index:30;white-space:nowrap;' +
+    '#tip{position:absolute;left:50%;transform:translateX(-50%);top:126px;max-width:94%;' +
+      'background:#0b1640ee;border:1px solid #7fd8ff88;border-radius:12px;padding:7px 12px;' +
+      'font-size:13px;line-height:1.4;text-align:center;color:#eaf6ff;z-index:30;white-space:nowrap;' +
       'pointer-events:none;opacity:0;transition:opacity .25s}',
+    '#rcol{display:flex;flex-direction:column;align-items:center;gap:24px}',
+    '#rcol>[data-k=\'jump\']{margin-top:16px}',
+    '#rcol>.grp{gap:24px !important}',
     '#sheet>.card{max-height:100%;overflow:auto}',
     '#sheet>.card>button{position:sticky;bottom:0}'
   ].join('\n');
   document.head.appendChild(st);
+})();
+
+(function () {
+  const pad = document.getElementById('pad');
+  if (!pad) return;
+  const jump = pad.querySelector('[data-k="jump"]');
+  if (!jump) return;
+  const grp = jump.previousElementSibling;
+  const col = document.createElement('div');
+  col.id = 'rcol';
+  pad.appendChild(col);
+  if (grp && grp.className && String(grp.className).indexOf('grp') !== -1) col.appendChild(grp);
+  col.appendChild(jump);
 })();
 
 let tipEl = null, tipTimer = 0;
@@ -656,7 +672,7 @@ update = function (dt) {
   if (!save.glideTip && state === 'play' && p.vy > 60 && !p.ground && gapAt(p.x + 14) >= 100) {
     save.glideTip = true;
     try { persist(); } catch (e) {}
-    showTip('علّق «قفز» وإنت نازل عشان البطريق ينزلق', 5200);
+    showTip('علّق «قفز» وإنت نازل عشان البطريق ينزلق', 2000);
   }
 };
 
