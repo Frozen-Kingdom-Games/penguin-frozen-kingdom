@@ -618,9 +618,9 @@ window.addEventListener('resize', fitStage);
 (function () {
   const st = document.createElement('style');
   st.textContent = [
-    '#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:24vh;max-width:80%;' +
+    '#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:24vh;max-width:96%;' +
       'background:#0b1640ee;border:1px solid #7fd8ff88;border-radius:12px;padding:8px 12px;' +
-      'font-size:13px;line-height:1.55;text-align:center;color:#eaf6ff;z-index:30;' +
+      'font-size:13px;line-height:1.5;text-align:center;color:#eaf6ff;z-index:30;white-space:nowrap;' +
       'pointer-events:none;opacity:0;transition:opacity .25s}',
     '#sheet>.card{max-height:100%;overflow:auto}',
     '#sheet>.card>button{position:sticky;bottom:0}'
@@ -656,7 +656,7 @@ update = function (dt) {
   if (!save.glideTip && state === 'play' && p.vy > 60 && !p.ground && gapAt(p.x + 14) >= 100) {
     save.glideTip = true;
     try { persist(); } catch (e) {}
-    showTip('علّق إيدك على «قفز» وإنت نازل — البطريق ينزلق ويعدّي الفجوة', 5200);
+    showTip('علّق «قفز» وإنت نازل عشان البطريق ينزلق', 5200);
   }
 };
 
