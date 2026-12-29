@@ -742,6 +742,14 @@ setInterval(function () {
   };
 })();
 
+
+/* TEST_HOOK: projectiles for the touch harness (only with #test) */
+if (location.hash === '#test') {
+  window.__bad = function () {
+    return bad.map(function (b) { return { x: Math.round(b.x), y: Math.round(b.y), vx: b.vx, vy: b.vy, wave: !!b.wave, laser: !!b.laser, t: b.t }; });
+  };
+}
+
 scrubEmoji();
 
 if(location.hash==='#test')window.__t={load,play,step,draw,set,get:()=>({p,state,foes,boss,L,got,li,solids,plats}),god:()=>{p.hp=99;p.inv=1}};
