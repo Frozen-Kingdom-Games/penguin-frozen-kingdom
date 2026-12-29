@@ -81,8 +81,8 @@ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}
 /* ---------- audio ---------- */
 let ac=null,note=0,nextNote=0;
 function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function tone(f,d,type='square',v=.06,to,at){if(!ac)return;const t=at||ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
-  if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(ac.destination);o.start(t);o.stop(t+d)}
+function tone(f,d,type='square',v=.06,to,at){/*AUDIO_SAFE*/try{if(!ac)return;const t=at||ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sfx=(n)=>{if(!save.sfx)return;({jump:()=>tone(300,.15,'square',.05,620),coin:()=>{tone(988,.07);tone(1319,.12,'square',.05,null,ac&&ac.currentTime+.07)},
  hit:()=>tone(160,.25,'sawtooth',.1,50),ball:()=>tone(700,.08,'triangle',.08,250),kill:()=>tone(520,.18,'triangle',.12,90),dash:()=>tone(150,.2,'sawtooth',.05,500),
  check:()=>[523,659,784].forEach((f,i)=>tone(f,.15,'triangle',.1,null,ac&&ac.currentTime+i*.1)),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.1,null,ac&&ac.currentTime+i*.14)),
@@ -724,6 +724,22 @@ setInterval(function () {
   const st = document.createElement('style');
   st.textContent = '@media (max-width:430px){#sheet .card p{font-size:14.5px;line-height:1.5}}';
   document.head.appendChild(st);
+})();
+
+
+/* AUDIO_GUARD: a failing sound must never stop the game loop */
+(function () {
+  if (typeof tone !== 'function') return;
+  var _tone = tone;
+  tone = function (f, d, type, v, to, at) {
+    try {
+      if (!ac || !isFinite(f) || !isFinite(d)) return;
+      if (to !== undefined && to !== null && to !== false && !isFinite(to)) return;
+      var t = at || ac.currentTime;
+      if (!isFinite(t) || !isFinite(t + d)) return;
+      _tone(f, d, type, v, to, t);
+    } catch (e) {}
+  };
 })();
 
 scrubEmoji();
