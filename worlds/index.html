@@ -307,7 +307,7 @@ function draw(){
   for(const[x,y,r,v]of flakes){const fx=((x-cam*.6-time*slant+Math.sin(time+y)*18)%(W+40)+W+40)%(W+40)-20,fy=(y+time*v)%(H+20)-10;g.globalAlpha=.75;oval(fx,fy,r,r,'#fff')}g.globalAlpha=1;
   g.textAlign='center';g.direction='rtl';
   if(state==='play'&&boss&&!boss.dead){g.save();g.scale(1/S,1/S);const bw=Math.min(300,cw-60);box((cw-bw)/2,72,bw,10,5,'#0b1640');box((cw-bw)/2,72,Math.max(0,bw*boss.hp/boss.max),10,5,'#e8455f');g.restore()}
-  if(winT&&boss&&boss.dead){g.save();g.scale(1/S,1/S);g.globalAlpha=.25;g.fillStyle='#ffc94d';g.font='400 32px Lalezar, sans-serif';g.fillText('2027',cw/2,ch*.3);g.restore()}
+  if(winT&&boss&&boss.dead){g.save();g.scale(1/S,1/S);g.globalAlpha=.25;g.fillStyle='#ffc94d';g.font='400 32px Lalezar, sans-serif';g.fillText('٢٠٢٧',cw/2,ch*.3);g.restore()}
   if(state==='play'&&toastT>0){g.save();g.scale(1/S,1/S);box(10,88,250,32,12,'#0b1640dd');g.fillStyle='#fff';g.font='800 16px Tajawal, sans-serif';g.fillText(toast,135,109);g.restore()}
 }
 function hud(){if(!p)return;$('hearts').textContent='♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(Math.max(0,maxHp()-p.hp));$('stats').textContent='🪙 '+save.coins+'  🐟 '+got.fish+'/3';$('stage').textContent=(li+1)+'. '+L.name}
@@ -338,7 +338,7 @@ function screen(name,arg){
   if(name==='intro')h='<h2>'+(arg+1)+'. '+LV[arg].name+'</h2><p>'+['اقفز مرتين في الهوا، ودوس على الأعداء أو ارميهم بالثلج.','المنصات الخضرا بتتحرك. واضغط قفز باستمرار عشان تنزلق.','الأرض تلج بتزحلق، والمنصات البنفسجي بتقع.','الريح بتزقك وانت في الهوا.','العملاق الجليدي. نط فوق موجاته واضربه بالثلج.','العملاق الجليدي في ساحة ضيقة. نط فوق موجاته وارميه بالثلج.','أشجار متجمدة وعملاق في النص. المنصات المتحركة هي طريقك.','كريستالات بتقع تحت رجلك. اجرِ بسرعة ومتوقفش.','الريح في القمة بتزقك وانت طاير. اقفز قريب من الحافة.','أرض تلج بتزحلق. ابدأ الحركة بدري قبل كل فجوة.','العملاق بيحرس الساحة. خد السمكة الذهبية قبل ما تبدأ.','بيوت مهجورة وأعداء كتير. استخدم الاندفاع عشان تعدّي.','حافة ضيقة ومنصات متحركة. متستعجلش على القفزة.','العملاق هنا أسرع. راقب موجاته قبل ما تنط.','أطلال وحجارة وحراس. المنصات البنفسجي بتقع بعد ثانية.','العملاق في الأطلال. استخدم الأعمدة عشان تستخبى.','قصر جليدي طويل. الصبر أهم من السرعة.','بوابة القصر — العملاق بيستناك في النص.','الطريق الأخير: أطول مرحلة وأصعبها. السمكة الذهبية في النص.','آخر زعيم. عرش الجليد. خد وقتك — دي آخر معركة في اللعبة.','الوادي المفقود: مرحلة إضافية بعد النهاية. أطول وأصعب.','ملك الأفاعي — زعيم إضافي. بيزحف وبيضرب بسرعة.'][arg]+'</p>'+B('start','يلا','main')+B('menu','رجوع');
   if(name==='pause')h='<h2>إيقاف مؤقت</h2>'+B('resume','كمّل','main')+'<div class="row">'+B('go:'+li,'إعادة المرحلة')+B('menu','القائمة')+'</div>';
   if(name==='over')h='<h2>البطريق محتاج راحة</h2><p>هترجع من آخر نقطة حفظ وعملاتك معاك.</p>'+B('retry','حاول تاني','main')+B('menu','القائمة');
-  if(name==='win')h=(li===LV.length-1?'<h1>🎆 2027 رجعت!</h1><p>أنقذت ليلة رأس السنة. كل سنة وأنت طيب.</p>':'<h2>عدّيت المرحلة</h2>')+'<h1>'+'★'.repeat(arg)+'☆'.repeat(3-arg)+'</h1><p>🪙 '+got.coins+' · 🐟 '+got.fish+'/3</p><p>نجمة للسمكات الثلاثة، ونجمة لو ما اتصبتش.</p>'+
+  if(name==='win')h=(li===LV.length-1?'<h1>🎆 2027 رجعت!</h1><p>أنقذت ليلة رأس السنة. كل سنة وأنت طيب.</p>':'<h2>عدّيت المرحلة</h2>')+'<h1>'+'★'.repeat(arg)+'☆'.repeat(3-arg)+'</h1><p>🪙 '+got.coins+' · 🐟 '+got.fish+'/3</p><p>نجمة للسمكات التلاتة، ونجمة لو ما اتصبتش</p>'+
     (li<LV.length-1?B('go:'+(li+1),'المرحلة التالية','main'):B('menu','القائمة','main'))+'<div class="row">'+B('go:'+li,'إعادة')+B('shop','المتجر')+'</div>';
   sh.innerHTML='<div class="card">'+h+'</div>';sh.scrollTop=0;countdown();
 }
@@ -701,6 +701,30 @@ update = function (dt) {
     showTip(TIP_TEXT, 2600);
   }
 };
+
+
+/* every digit on screen is arabic-indic: normalise text nodes continuously */
+function arText(root) {
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const list = [];
+  while (w.nextNode()) list.push(w.currentNode);
+  for (const n of list) {
+    if (/[0-9]/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+  }
+}
+setInterval(function () {
+  arText(document.getElementById('sheet'));
+  arText(document.getElementById('game'));
+}, 300);
+
+
+/* WIN_LINE: keep the star sentence on one line on phones */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '@media (max-width:430px){#sheet .card p{font-size:14.5px;line-height:1.5}}';
+  document.head.appendChild(st);
+})();
 
 scrubEmoji();
 
