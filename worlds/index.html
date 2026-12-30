@@ -296,9 +296,10 @@ function draw(){
     for(const c of fish)if(!c.dead){const y=c.y+Math.sin(time*3+c.x)*5;g.shadowColor='#ffc94d';g.shadowBlur=16;oval(c.x,y,13,8,'#ffb020');tri(c.x-10,y,c.x-22,y-9,c.x-22,y+9,'#ffb020');g.shadowBlur=0;oval(c.x+6,y-2,2,2,'#111')}
     for(const e of foes)if(!e.dead)foe(e);
     bossDraw();
-    if(p.inv<=0||p.inv>2||(time*12|0)%2)penguin(p.x+14,p.y,p.dir,p.ground&&Math.abs(p.vx)>30,save.hat,p.glide);
     for(const s of shots)oval(s.x,s.y,6,6,'#fff');
     for(const s of bad){if(s.wave)tri(s.x-14,400,s.x,378,s.x+14,400,'#7fd8ff');else if(s.laser)box(s.x-12,s.y-3,24,6,3,'#ff5470');else{oval(s.x,s.y,9,9,'#7fd8ff');oval(s.x-2,s.y-2,4,4,'#fff')}}
+    oval(p.x+14,p.y+22,24,26,'rgba(11,22,64,.28)');
+    if(p.inv<=0||p.inv>2||(time*12|0)%2)penguin(p.x+14,p.y,p.dir,p.ground&&Math.abs(p.vx)>30,save.hat,p.glide);
   }
   for(const q of parts){g.globalAlpha=Math.max(0,Math.min(1,q.t*2));oval(q.x,q.y,q.r,q.r,q.c)}g.globalAlpha=1;
   g.restore();
@@ -784,17 +785,18 @@ if (location.hash === '#test') {
     _bD();
     for (var i = 0; i < warns.length; i++) {
       var w = warns[i], pr = 1 - w.t / WARN, x = w.p.x, y = w.p.y;
+      if (w.p.vx) x += w.p.vx > 0 ? 62 : -62;
       if (w.p.wave) {
-        oval(x, 396, 10 + pr * 14, 4 + pr * 3, 'rgba(255,84,112,.45)');
-        oval(x, 396, 4 + pr * 5, 2 + pr * 2, '#ff5470');
+        oval(x, 396, 10 + pr * 14, 4 + pr * 3, 'rgba(255,84,112,.7)');
+        oval(x, 396, 4 + pr * 5, 2 + pr * 2, '#ff2f52');
       } else if (!w.p.vx) {
         oval(x, 398, 14, 4, 'rgba(255,84,112,.5)');
         tri(x - 7, 356 + pr * 14, x + 7, 356 + pr * 14, x, 372 + pr * 14, '#ff5470');
       } else {
         var dr = w.p.vx > 0 ? 1 : -1, rr = 10 + pr * 8;
-        oval(x, y, rr + 6, rr + 6, 'rgba(255,84,112,.16)');
-        oval(x, y, rr, rr, 'rgba(255,84,112,.38)');
-        oval(x, y, 3 + pr * 3, 3 + pr * 3, '#ff5470');
+        oval(x, y, rr + 7, rr + 7, 'rgba(255,84,112,.28)');
+        oval(x, y, rr, rr, 'rgba(255,84,112,.75)');
+        oval(x, y, 3 + pr * 3, 3 + pr * 3, '#ff2f52');
         tri(x + dr * rr, y - 7, x + dr * rr, y + 7, x + dr * (rr + 10), y, '#ff5470');
       }
     }
