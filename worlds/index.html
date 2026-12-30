@@ -306,7 +306,7 @@ function draw(){
   const slant=L&&L.wind&&Math.sin(time*.9)>.3?160:12;
   for(const[x,y,r,v]of flakes){const fx=((x-cam*.6-time*slant+Math.sin(time+y)*18)%(W+40)+W+40)%(W+40)-20,fy=(y+time*v)%(H+20)-10;g.globalAlpha=.75;oval(fx,fy,r,r,'#fff')}g.globalAlpha=1;
   g.textAlign='center';g.direction='rtl';
-  if(state==='play'&&boss&&!boss.dead){g.save();g.scale(1/S,1/S);const bw=Math.min(300,W-60);box((W-bw)/2,72,bw,10,5,'#0b1640');box((W-bw)/2,72,Math.max(0,bw*boss.hp/boss.max),10,5,'#e8455f');g.restore()}
+  if(state==='play'&&boss&&!boss.dead){g.save();g.scale(1/S,1/S);const bw=(W-60)*S;box((W*S-bw)/2,72,bw,10,5,'#0b1640');box((W*S-bw)/2,72,Math.max(0,bw*boss.hp/boss.max),10,5,'#e8455f');g.restore()}
   if(winT&&boss&&boss.dead){g.save();g.scale(1/S,1/S);g.globalAlpha=.25;g.fillStyle='#ffc94d';g.font='400 32px Lalezar, sans-serif';g.fillText('٢٠٢٧',W/2,H*.3);g.restore()}
   if(state==='play'&&toastT>0){g.save();g.scale(1/S,1/S);box(10,88,250,32,12,'#0b1640dd');g.fillStyle='#fff';g.font='800 16px Tajawal, sans-serif';g.fillText(toast,135,109);g.restore()}
 }
@@ -749,6 +749,62 @@ if (location.hash === '#test') {
     return bad.map(function (b) { return { x: Math.round(b.x), y: Math.round(b.y), vx: b.vx, vy: b.vy, wave: !!b.wave, laser: !!b.laser, t: b.t }; });
   };
 }
+
+
+/* TELEGRAPH: any projectile that would give under 0.5s to react gets a 0.3s warning first */
+(function () {
+  window.__tg = { upd: typeof update, bd: typeof bossDraw, hash: location.hash };
+  var WARN = 0.3, MINREACT = 0.5, warns = [];
+  function timeToPlayer(pr) {
+    var dx = (p.x + 14) - pr.x, dy = (p.y + 18) - pr.y;
+    var th = Math.abs(pr.vx) > 1 ? Math.abs(dx / pr.vx) : 99;
+    var tv = 99;
+    if (pr.vy > 0 && dy > 0) tv = (Math.sqrt(pr.vy * pr.vy + 1200 * dy) - pr.vy) / 600;
+    return Math.min(th, tv);
+  }
+  var _upd = update;
+  update = function (dt) {
+    var n = bad.length;
+    _upd(dt);
+    if (bad.length > n) {
+      var added = bad.splice(n);
+      for (var i = 0; i < added.length; i++) {
+        var pr = added[i];
+        if (timeToPlayer(pr) < MINREACT) warns.push({ t: WARN, p: pr });
+        else bad.push(pr);
+      }
+    }
+    for (var k = warns.length - 1; k >= 0; k--) {
+      warns[k].t -= dt;
+      if (warns[k].t <= 0) { bad.push(warns[k].p); warns.splice(k, 1); }
+    }
+  };
+  var _bD = bossDraw;
+  bossDraw = function () {
+    _bD();
+    for (var i = 0; i < warns.length; i++) {
+      var w = warns[i], pr = 1 - w.t / WARN, x = w.p.x, y = w.p.y;
+      if (w.p.wave) {
+        oval(x, 396, 10 + pr * 14, 4 + pr * 3, 'rgba(255,84,112,.45)');
+        oval(x, 396, 4 + pr * 5, 2 + pr * 2, '#ff5470');
+      } else if (!w.p.vx) {
+        oval(x, 398, 14, 4, 'rgba(255,84,112,.5)');
+        tri(x - 7, 356 + pr * 14, x + 7, 356 + pr * 14, x, 372 + pr * 14, '#ff5470');
+      } else {
+        var dr = w.p.vx > 0 ? 1 : -1, rr = 10 + pr * 8;
+        oval(x, y, rr + 6, rr + 6, 'rgba(255,84,112,.16)');
+        oval(x, y, rr, rr, 'rgba(255,84,112,.38)');
+        oval(x, y, 3 + pr * 3, 3 + pr * 3, '#ff5470');
+        tri(x + dr * rr, y - 7, x + dr * rr, y + 7, x + dr * (rr + 10), y, '#ff5470');
+      }
+    }
+  };
+  if (location.hash === '#test') {
+    window.__warn = function () {
+      return warns.map(function (w) { return { t: Math.round(w.t * 100) / 100, x: Math.round(w.p.x), y: Math.round(w.p.y), vx: w.p.vx, wave: !!w.p.wave }; });
+    };
+  }
+})();
 
 scrubEmoji();
 
