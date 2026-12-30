@@ -808,6 +808,29 @@ if (location.hash === '#test') {
   }
 })();
 
+
+/* BOSS_KNOCK: a boss hit pushes the player clear of the boss so it cannot chain hits */
+(function () {
+  if (typeof hurt !== 'function') return;
+  var _hurt = hurt;
+  hurt = function (fall) {
+    var before = p.hp;
+    _hurt(fall);
+    try {
+      if (p.hp < before && boss && !boss.dead) {
+        var bc = boss.x + boss.w / 2, dir = (p.x + 14) < bc ? -1 : 1;
+        var nx = p.x + dir * 54;
+        var gr = false;
+        for (var i = 0; i < solids.length; i++) if (nx + 14 > solids[i].x && nx + 14 < solids[i].x + solids[i].w) gr = true;
+        var sp = false;
+        for (var k = 0; k < (L.s || []).length; k++) { var xp = L.s[k] * T; if (nx + 28 > xp - 10 && nx < xp + 26) sp = true; }
+        if (gr && !sp) p.x = nx;
+        p.vy = -260;
+      }
+    } catch (e) {}
+  };
+})();
+
 scrubEmoji();
 
 if(location.hash==='#test')window.__t={load,play,step,draw,set,get:()=>({p,state,foes,boss,L,got,li,solids,plats}),god:()=>{p.hp=99;p.inv=1}};
